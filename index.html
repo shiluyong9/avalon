@@ -60,7 +60,7 @@
 
   .topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    margin-bottom: 6px; min-height: 40px; padding-left: 52px; flex: none;
+    margin-bottom: 6px; min-height: 40px; padding-right: 52px; flex: none;
   }
   .roomcode { font-size: 15px; color: #b9b2a0; }
   .roomcode b { font-size: 21px; color: #e6c65c; letter-spacing: 3px; margin-left: 6px; }
@@ -106,7 +106,7 @@
   .online-dot { width: 10px; height: 10px; border-radius: 50%; background: #555c6e; flex: none; }
   .online-dot.on { background: #57c46a; box-shadow: 0 0 8px rgba(87,196,106,.8); }
   .badge {
-    font-size: 9.5px; padding: 0 5px; border-radius: 10px; letter-spacing: 0; flex: none; line-height: 1.55;
+    font-size: 10.5px; padding: 0 6px; border-radius: 10px; letter-spacing: 0; flex: none; line-height: 1.55;
   }
   .badge.host { background: rgba(201,162,39,.25); color: #e6c65c; border: 1px solid #c9a227; }
   .badge.leader { background: rgba(125,184,240,.2); color: #a8d2f7; border: 1px solid #3f7fbf; }
@@ -117,20 +117,20 @@
   /* 圆桌座位 */
   .round-table {
     position: relative; aspect-ratio: 1 / 1; margin: 0 auto;
-    width: min(100%, 400px, 46dvh); max-height: 100%;
+    width: min(100%, 440px, 54dvh); max-height: 100%;
   }
   .table-center {
-    position: absolute; left: 21%; top: 21%; width: 58%; height: 58%;
+    position: absolute; left: 19%; top: 19%; width: 62%; height: 62%;
     border-radius: 50%; border: 2px solid rgba(201,162,39,.55);
     background: radial-gradient(circle at 50% 38%, rgba(58,48,24,.95), rgba(24,20,12,.96) 72%);
     box-shadow: inset 0 0 34px rgba(0,0,0,.65), 0 0 22px rgba(201,162,39,.18);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; padding: 10px;
   }
-  .table-center .tc-main { font-size: 18px; font-weight: 800; color: #e6c65c; letter-spacing: 1px; line-height: 1.35; }
-  .table-center .tc-sub { font-size: 12px; color: #cfc9b8; margin-top: 3px; line-height: 1.45; }
+  .table-center .tc-main { font-size: 20px; font-weight: 800; color: #e6c65c; letter-spacing: 1px; line-height: 1.35; }
+  .table-center .tc-sub { font-size: 13px; color: #cfc9b8; margin-top: 3px; line-height: 1.45; }
   .seat {
-    position: absolute; width: 64px; transform: translate(-50%, -50%);
+    position: absolute; width: 72px; transform: translate(-50%, -50%);
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
   .seat.speaking { z-index: 2; }
@@ -146,10 +146,10 @@
   }
   .avatar-wrap { position: relative; flex: none; }
   .avatar {
-    width: 37px; height: 37px; border-radius: 50%;
+    width: 45px; height: 45px; border-radius: 50%;
     border: 2px solid #4a5268; background: #232a3a; color: #f2eddd;
     display: flex; align-items: center; justify-content: center;
-    font-size: 16px; font-weight: 800;
+    font-size: 19px; font-weight: 800;
   }
   .seat.me .avatar { border-color: #c9a227; background: rgba(201,162,39,.28); }
   .seat.speaking .avatar {
@@ -166,7 +166,7 @@
     border: 2px solid #141926; width: 11px; height: 11px;
   }
   .seat-name {
-    margin-top: 2px; max-width: 64px; font-size: 12px; line-height: 1.2;
+    margin-top: 2px; max-width: 72px; font-size: 13px; font-weight: 600; line-height: 1.2;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f2eddd;
   }
   .seat-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 2px; }
@@ -180,7 +180,7 @@
   .seat.empty-seat { opacity: .82; }
   .seat.empty-seat .avatar {
     border-style: dashed; border-color: rgba(230,198,92,.65);
-    background: rgba(255,255,255,.025); color: #a49d8a; font-size: 20px;
+    background: rgba(255,255,255,.025); color: #a49d8a; font-size: 23px;
   }
   .seat.empty-seat .seat-name { color: #a49d8a; }
   .badge.empty { background: rgba(255,255,255,.04); color: #a49d8a; border: 1px dashed #4a5268; }
@@ -441,9 +441,9 @@
   }
   #voice-btn:disabled { opacity: .75; cursor: not-allowed; }
 
-  /* 功能键：左上角固定三条杠汉堡按钮，大厅+游戏中滚动时始终可见 */
+  /* 功能键：右上角固定三条杠汉堡按钮，大厅+游戏中滚动时始终可见 */
   #menu-btn {
-    position: fixed; left: 10px; top: 10px; z-index: 65;
+    position: fixed; right: 10px; top: calc(10px + env(safe-area-inset-top)); z-index: 65;
     width: 42px; height: 42px; border-radius: 14px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     background: rgba(35,42,58,.94); color: #ffe9a8; border: 1px solid rgba(201,162,39,.65);
@@ -452,7 +452,7 @@
   #menu-btn:active { transform: scale(.96); background: rgba(201,162,39,.28); }
   #menu-btn svg { width: 25px; height: 25px; display: block; }
 
-  /* 局内打字：左下按钮 + 上滑面板；语音在右下，功能键固定左上角 */
+  /* 局内打字：左下按钮 + 上滑面板；语音在右下，功能键固定右上角 */
   #chat-btn {
     position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 65;
     display: flex; align-items: center; gap: 8px; max-width: 44vw;
@@ -543,12 +543,12 @@
   }
   #room { gap: 7px; }
   .table-card {
-    flex: 1; min-height: min(80vw, 33dvh); display: flex; flex-direction: column;
+    flex: 1; min-height: min(92vw, 40dvh); display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 6px 8px;
   }
   .table-card h2 { align-self: flex-start; margin-bottom: 2px; }
   .action-scroll {
-    flex: 0 1 auto; min-height: 104px; max-height: 42dvh; overflow-y: auto; overscroll-behavior: contain;
+    flex: 0 1 auto; min-height: 104px; max-height: 36dvh; overflow-y: auto; overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 7px;
     padding-right: 2px;
   }
@@ -559,8 +559,8 @@
   .rolecard .hint { margin: 3px 0 0; }
   .banner-defected { padding: 9px 10px; margin-bottom: 0; font-size: 15px; }
   @media (max-height: 700px) {
-    .round-table { width: min(100%, 400px, 40dvh); }
-    .action-scroll { max-height: 38dvh; }
+    .round-table { width: min(100%, 440px, 47dvh); }
+    .action-scroll { max-height: 33dvh; }
   }
 </style>
 </head>
@@ -2129,8 +2129,8 @@ function playersHtml(showTeam) {
   if (s.phase === 'lobby') {
     for (let i = s.players.length; i < n; i++) {
       const angle = (-90 + i * 360 / n) * Math.PI / 180;
-      const x = 50 + 42 * Math.cos(angle);
-      const y = 50 + 42 * Math.sin(angle);
+      const x = 50 + 40 * Math.cos(angle);
+      const y = 50 + 40 * Math.sin(angle);
       h += '<div class="seat empty-seat" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%;">' +
         '<div class="avatar-wrap"><div class="avatar">+</div></div>' +
         '<div class="seat-name">空位</div>' +
@@ -2140,8 +2140,8 @@ function playersHtml(showTeam) {
   h += s.players.map((p, i) => {
     // 座位沿圆周均匀分布，第一个座位在正上方，顺时针排
     const angle = (-90 + i * 360 / n) * Math.PI / 180;
-    const x = 50 + 42 * Math.cos(angle);
-    const y = 50 + 42 * Math.sin(angle);
+    const x = 50 + 40 * Math.cos(angle);
+    const y = 50 + 40 * Math.sin(angle);
     const isSpeaking = p.id === speakingId;
     const ladyEligible = canPickLady && p.id !== s.you.id && !ladyHistory.includes(p.id);
     const recruitEligible = canPickRecruit && p.id !== s.you.id;
