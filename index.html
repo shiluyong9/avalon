@@ -393,6 +393,8 @@
     font-family: inherit;
   }
   .menu-item:active { background: rgba(201,162,39,.14); }
+  .menu-item:disabled { opacity: .45; cursor: not-allowed; }
+  .menu-item:disabled:active { background: rgba(255,255,255,.04); }
   .menu-item .mi-title { font-size: 17px; font-weight: 800; letter-spacing: 1px; color: #ffe9a8; }
   .menu-item .mi-desc { font-size: 13px; color: #a49d8a; margin-top: 3px; line-height: 1.55; }
   .howto h3 { color: #e6c65c; font-size: 16px; margin: 16px 0 6px; letter-spacing: 1px; }
@@ -1643,6 +1645,12 @@ function openMenu() {
     h += '<button class="menu-item" onclick="leaveVoice()"><div class="mi-title">退出语音</div>' +
       '<div class="mi-desc">离开语音频道，游戏照常进行</div></button>';
   }
+  if (inRoom) {
+    const canLeave = s.phase === 'lobby' || s.phase === 'end';
+    h += '<button class="menu-item" id="menu-leave-room"' + (canLeave ? ' onclick="leaveRoom()"' : ' disabled') +
+      '><div class="mi-title">返回大厅</div><div class="mi-desc">' +
+      (canLeave ? '离开当前房间，回到所有房间列表' : '游戏开始后不能返回大厅') + '</div></button>';
+  }
   showModal(h, false, 'menu');
 }
 function openMenuItem(view) {
@@ -2506,8 +2514,7 @@ function render() {
   document.body.classList.add('in-room');
   const s = state;
   let h = '<div class="topbar"><div class="roomcode">房间号<b>' + esc(s.room) + '</b></div>' +
-    '<div><button class="smallbtn" onclick="copyCode()">复制</button> ' +
-    '<button class="smallbtn" onclick="leaveRoom()">退出</button></div></div>';
+    '<div><button class="smallbtn" onclick="copyCode()">复制</button></div></div>';
   if (s.phase === 'lobby') {
     h += lobbyHtml();
   } else if (s.phase === 'end') {

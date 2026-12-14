@@ -1047,7 +1047,7 @@ const actions = {
   '/api/leave': (body, res) => {
     const { room, player, error } = auth(body);
     if (error) return fail(res, error[0], error[1]);
-    if (room.phase !== 'lobby') return fail(res, 400, '游戏进行中不能退出');
+    if (room.phase !== 'lobby' && room.phase !== 'end') return fail(res, 400, '游戏开始后不能返回大厅');
     room.players = room.players.filter((p) => p.id !== player.id);
     // 关掉这个玩家自己的推送连接
     for (const conn of [...room.connections]) {
