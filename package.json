@@ -1,0 +1,1 @@
+{"description":"阿瓦隆联机版（5-10 人，零依赖 Node 服务）","engines":{"node":">=18"},"main":"server.js","name":"avalon-online","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

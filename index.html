@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>阿瓦隆 · 联机版</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; height: 100dvh; overflow: hidden; color: #e8e3d5;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0b0e14 url('hero.webp') center top / cover no-repeat fixed;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(8,10,16,.72), rgba(8,10,16,.9) 55%, rgba(8,10,16,.96));
+  }
+  .wrap {
+    position: relative; max-width: 560px; margin: 0 auto; height: 100dvh;
+    display: flex; flex-direction: column; overflow: hidden;
+    padding: 8px 10px calc(60px + env(safe-area-inset-bottom));
+  }
+  h1 {
+    text-align: center; margin: 2px 0 0; font-size: 27px; letter-spacing: 8px; line-height: 1.2;
+    color: #e6c65c; text-shadow: 0 2px 18px rgba(0,0,0,.8); font-weight: 800;
+  }
+  .subtitle { text-align: center; color: #b9b2a0; margin: 1px 0 8px; font-size: 12px; letter-spacing: 2px; }
+  .card {
+    background: rgba(18,22,32,.88); border: 1px solid rgba(201,162,39,.35);
+    border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.45);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 15px; color: #e6c65c; letter-spacing: 1px; }
+  label { display: block; font-size: 12px; color: #b9b2a0; margin: 7px 0 4px; }
+  input[type=text] {
+    width: 100%; padding: 10px 12px; font-size: 16px; border-radius: 10px;
+    border: 1px solid #3a4152; background: #12161f; color: #f2eddd; outline: none;
+  }
+  input[type=text]:focus { border-color: #c9a227; }
+  .btn {
+    display: block; width: 100%; padding: 11px; margin-top: 9px; font-size: 16px; font-weight: 700;
+    border: none; border-radius: 12px; cursor: pointer; letter-spacing: 2px;
+    background: linear-gradient(180deg, #d9b23c, #b08a1e); color: #1c1607;
+  }
+  .btn:active { transform: scale(.985); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn.secondary { background: #232a3a; color: #e8e3d5; border: 1px solid #3a4152; }
+  .btn.danger { background: linear-gradient(180deg, #b03a3a, #7e2424); color: #ffe9e9; }
+  .btn.good { background: linear-gradient(180deg, #3f7fbf, #2b5d94); color: #eaf4ff; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { flex: 1; }
+  .divider { text-align: center; color: #8a8474; margin: 9px 0 0; font-size: 12px; letter-spacing: 4px; }
+  .err { color: #ff9a9a; font-size: 13px; min-height: 0; margin-top: 6px; text-align: center; }
+  .err:empty { margin-top: 0; }
+  .hint { color: #a49d8a; font-size: 12.5px; line-height: 1.5; }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; color: #e6c65c; font-size: 15px; padding: 6px 0; }
+  details .hint { margin-top: 8px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 6px; min-height: 40px; padding-left: 52px; flex: none;
+  }
+  .roomcode { font-size: 15px; color: #b9b2a0; }
+  .roomcode b { font-size: 21px; color: #e6c65c; letter-spacing: 3px; margin-left: 6px; }
+  .smallbtn {
+    padding: 7px 12px; font-size: 13.5px; border-radius: 9px; cursor: pointer;
+    background: #232a3a; color: #e8e3d5; border: 1px solid #3a4152;
+  }
+
+  .quests { display: flex; justify-content: space-between; gap: 6px; margin: 4px 0 2px; }
+  .quest { flex: 1; text-align: center; }
+  .quest .dot {
+    width: 34px; height: 34px; margin: 0 auto; border-radius: 50%;
+    border: 2px solid #4a5268; background: #161b27; color: #cfc9b8;
+    display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800;
+  }
+  .quest.current .dot { border-color: #e6c65c; color: #e6c65c; box-shadow: 0 0 14px rgba(230,198,92,.45); }
+  .quest.success .dot { background: #24507e; border-color: #4d8fd1; color: #fff; }
+  .quest.fail .dot { background: #7e2424; border-color: #c14d4d; color: #fff; }
+  .quest .cap { font-size: 10px; color: #8a8474; margin-top: 2px; }
+  .rejects { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 12px; color: #a49d8a; flex-wrap: wrap; }
+  .rejects .rdot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid #4a5268; background: #161b27; }
+  .rejects .rdot.on { background: #c14d4d; border-color: #c14d4d; }
+
+  .rolecard { text-align: center; padding: 8px 12px; }
+  .rolecard .rolename { font-size: 21px; font-weight: 800; letter-spacing: 4px; margin: 0; }
+  .rolecard.good .rolename { color: #7db8f0; }
+  .rolecard.evil .rolename { color: #f08a8a; }
+  .faction-tag {
+    display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 13px; letter-spacing: 2px;
+  }
+  .good .faction-tag { background: rgba(63,127,191,.25); color: #a8d2f7; border: 1px solid #3f7fbf; }
+  .evil .faction-tag { background: rgba(176,58,58,.25); color: #f7b8b8; border: 1px solid #b03a3a; }
+  .nightinfo { margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: #f2eddd; }
+  .nightinfo b { color: #e6c65c; }
+  .toggle-role { margin-top: 0; }
+
+  .players { list-style: none; margin: 0; padding: 0; }
+  .players li {
+    display: flex; align-items: center; gap: 8px; padding: 10px 4px;
+    border-bottom: 1px solid rgba(255,255,255,.06); font-size: 16px;
+  }
+  .players li:last-child { border-bottom: none; }
+  .online-dot { width: 10px; height: 10px; border-radius: 50%; background: #555c6e; flex: none; }
+  .online-dot.on { background: #57c46a; box-shadow: 0 0 8px rgba(87,196,106,.8); }
+  .badge {
+    font-size: 9.5px; padding: 0 5px; border-radius: 10px; letter-spacing: 0; flex: none; line-height: 1.55;
+  }
+  .badge.host { background: rgba(201,162,39,.25); color: #e6c65c; border: 1px solid #c9a227; }
+  .badge.leader { background: rgba(125,184,240,.2); color: #a8d2f7; border: 1px solid #3f7fbf; }
+  .badge.team { background: rgba(87,196,106,.18); color: #a5e3b0; border: 1px solid #57c46a; }
+  .badge.me { background: #2c3347; color: #cfc9b8; border: 1px solid #4a5268; }
+  .offline-name { color: #7d7767; }
+
+  /* 圆桌座位 */
+  .round-table {
+    position: relative; aspect-ratio: 1 / 1; margin: 0 auto;
+    width: min(100%, 400px, 46dvh); max-height: 100%;
+  }
+  .table-center {
+    position: absolute; left: 21%; top: 21%; width: 58%; height: 58%;
+    border-radius: 50%; border: 2px solid rgba(201,162,39,.55);
+    background: radial-gradient(circle at 50% 38%, rgba(58,48,24,.95), rgba(24,20,12,.96) 72%);
+    box-shadow: inset 0 0 34px rgba(0,0,0,.65), 0 0 22px rgba(201,162,39,.18);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 10px;
+  }
+  .table-center .tc-main { font-size: 18px; font-weight: 800; color: #e6c65c; letter-spacing: 1px; line-height: 1.35; }
+  .table-center .tc-sub { font-size: 12px; color: #cfc9b8; margin-top: 3px; line-height: 1.45; }
+  .seat {
+    position: absolute; width: 64px; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .seat.speaking { z-index: 2; }
+  .seat.pickable { cursor: pointer; user-select: none; -webkit-user-select: none; padding: 3px 1px; }
+  .seat.pickable:active .avatar { transform: scale(.94); }
+  .seat.picked { z-index: 1; }
+  .seat.picked .avatar {
+    border-color: #e6c65c; background: rgba(201,162,39,.45); color: #ffe9a8;
+    outline: 3px solid #e6c65c; outline-offset: 2px;
+  }
+  .badge.picked-badge {
+    background: #e6c65c; color: #1c1607; border: 1px solid #e6c65c; font-weight: 800;
+  }
+  .avatar-wrap { position: relative; flex: none; }
+  .avatar {
+    width: 37px; height: 37px; border-radius: 50%;
+    border: 2px solid #4a5268; background: #232a3a; color: #f2eddd;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800;
+  }
+  .seat.me .avatar { border-color: #c9a227; background: rgba(201,162,39,.28); }
+  .seat.speaking .avatar {
+    border-color: #e6c65c; color: #ffe9a8;
+    box-shadow: 0 0 0 3px rgba(230,198,92,.35), 0 0 18px rgba(230,198,92,.85);
+    animation: speak-pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes speak-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(230,198,92,.35), 0 0 14px rgba(230,198,92,.65); }
+    50% { box-shadow: 0 0 0 5px rgba(230,198,92,.22), 0 0 24px rgba(230,198,92,.95); }
+  }
+  .avatar-wrap .online-dot {
+    position: absolute; right: -1px; bottom: 1px;
+    border: 2px solid #141926; width: 11px; height: 11px;
+  }
+  .seat-name {
+    margin-top: 2px; max-width: 64px; font-size: 12px; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f2eddd;
+  }
+  .seat-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 2px; }
+  .badge.speaking-badge {
+    background: rgba(230,198,92,.28); color: #ffe9a8; border: 1px solid #e6c65c; font-weight: 700;
+  }
+  .badge.lady {
+    background: rgba(125,184,240,.28); color: #cfe8ff; border: 1px solid #7db8f0; font-weight: 700;
+  }
+  .seat.dim { opacity: .45; }
+  .seat.empty-seat { opacity: .82; }
+  .seat.empty-seat .avatar {
+    border-style: dashed; border-color: rgba(230,198,92,.65);
+    background: rgba(255,255,255,.025); color: #a49d8a; font-size: 20px;
+  }
+  .seat.empty-seat .seat-name { color: #a49d8a; }
+  .badge.empty { background: rgba(255,255,255,.04); color: #a49d8a; border: 1px dashed #4a5268; }
+
+  /* 房间设置开关 */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 9px 2px; border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .setting-row:last-of-type { border-bottom: none; }
+  .setting-name { font-size: 15px; color: #f2eddd; }
+  .setting-desc { font-size: 12px; color: #8a8474; margin-top: 2px; line-height: 1.5; }
+  .switch {
+    flex: none; width: 58px; height: 32px; border-radius: 16px; position: relative;
+    background: #2c3347; border: 1px solid #4a5268; cursor: pointer; padding: 0;
+  }
+  .switch::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+    border-radius: 50%; background: #8a8474; transition: all .18s;
+  }
+  .switch.on { background: rgba(201,162,39,.45); border-color: #c9a227; }
+  .switch.on::after { left: 29px; background: #e6c65c; }
+  .switch:disabled { cursor: default; opacity: .75; }
+  .seat-options { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+  .seat-option {
+    min-width: 38px; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+    background: #1a2030; color: #e8e3d5; border: 1px solid #3a4152;
+    font-size: 15px; font-weight: 700; font-family: inherit;
+  }
+  .seat-option.selected { border-color: #e6c65c; background: rgba(201,162,39,.25); color: #ffe9a8; }
+  .seat-option:disabled { opacity: .38; cursor: not-allowed; }
+  .password-controls { display: flex; gap: 8px; margin-top: 10px; }
+  .password-controls input { flex: 1; min-width: 0; padding: 11px 12px; font-size: 16px; }
+  .password-controls .smallbtn { flex: none; padding: 0 14px; }
+  .password-controls .smallbtn:disabled { opacity: .45; cursor: not-allowed; }
+  .room-list { display: flex; flex-direction: column; gap: 9px; }
+  .room-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 9px 11px; border: 1px solid rgba(255,255,255,.09); border-radius: 12px;
+    background: rgba(255,255,255,.03);
+  }
+  .room-row-main { min-width: 0; }
+  .room-row-code { font-size: 16px; font-weight: 800; letter-spacing: 2px; color: #ffe9a8; }
+  .room-row-meta { margin-top: 3px; font-size: 13px; color: #a49d8a; line-height: 1.5; overflow-wrap: anywhere; }
+  .room-join-btn {
+    flex: none; min-width: 70px; padding: 9px 12px; border: none; border-radius: 11px;
+    background: linear-gradient(180deg, #d9b23c, #b08a1e); color: #1c1607;
+    font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer;
+  }
+  .room-join-btn:disabled { background: #2c3347; color: #8a8474; cursor: not-allowed; }
+  .room-lock { color: #ffe9a8; }
+  .lady-checks { margin-top: 4px; font-size: 13px; line-height: 1.55; color: #cfe8ff; }
+  .speak-now { text-align: center; font-size: 15.5px; line-height: 1.5; color: #f2eddd; margin: 4px 0; }
+  .speak-now b { color: #ffe9a8; }
+  .speak-secs { font-variant-numeric: tabular-nums; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+  .chip {
+    padding: 7px 11px; font-size: 14.5px; border-radius: 11px; cursor: pointer;
+    background: #1a2030; color: #e8e3d5; border: 2px solid #3a4152; user-select: none;
+  }
+  .chip.selected { border-color: #e6c65c; background: rgba(201,162,39,.22); color: #ffe9a8; font-weight: 700; }
+  .phase-title { font-size: 16.5px; font-weight: 800; color: #f2eddd; margin: 0 0 6px; letter-spacing: 1px; }
+  .phase-sub { color: #b9b2a0; font-size: 13px; line-height: 1.5; margin: 0; }
+  .submitted { text-align: center; font-size: 15px; padding: 8px 0 2px; color: #a5e3b0; font-weight: 700; }
+  .vote-detail { font-size: 13.5px; line-height: 1.7; }
+  .vote-detail .yes { color: #a5e3b0; }
+  .vote-detail .no { color: #f0a0a0; }
+  .winner { text-align: center; font-size: 25px; font-weight: 800; letter-spacing: 3px; margin: 2px 0; }
+  .winner.good { color: #7db8f0; }
+  .winner.evil { color: #f08a8a; }
+  .end-reason { text-align: center; color: #cfc9b8; font-size: 14px; line-height: 1.55; margin: 4px 0; }
+  table.roles { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 4px; }
+  table.roles td { padding: 6px 5px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  table.roles tr.evil-row td { color: #f0b8b8; }
+  table.roles tr.good-row td { color: #bcd9f5; }
+  #toast {
+    position: fixed; left: 50%; bottom: calc(68px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: rgba(20,24,36,.96); border: 1px solid #c9a227; color: #ffe9a8;
+    padding: 12px 20px; border-radius: 12px; font-size: 15px; display: none; z-index: 90;
+    max-width: 90vw; text-align: center;
+  }
+  .hidden { display: none !important; }
+
+  /* 身份介绍弹窗 */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 80; overflow: hidden;
+    background: rgba(5,7,12,.85); padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-box {
+    background: #141926; border: 1px solid rgba(201,162,39,.55); border-radius: 16px;
+    max-width: 520px; width: 100%; padding: 14px 14px 16px;
+    max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 16px 50px rgba(0,0,0,.6);
+  }
+  .modal-box h2 { margin: 2px 0 6px; font-size: 21px; color: #e6c65c; letter-spacing: 2px; text-align: center; }
+  .win-rules {
+    text-align: center; color: #cfc9b8; font-size: 14px; line-height: 1.7;
+    border: 1px solid rgba(201,162,39,.35); border-radius: 12px; padding: 10px 12px; margin: 12px 0 14px;
+    background: rgba(201,162,39,.07);
+  }
+  .intro-card {
+    border: 1px solid rgba(255,255,255,.09); border-radius: 12px;
+    padding: 11px 14px; margin-bottom: 10px; background: rgba(255,255,255,.03);
+  }
+  .intro-card.mine { border-color: #e6c65c; background: rgba(201,162,39,.1); }
+  .intro-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .intro-name { font-size: 18px; font-weight: 800; color: #f2eddd; letter-spacing: 1px; }
+  .intro-count { color: #b9b2a0; font-size: 13px; }
+  .tag { font-size: 11px; padding: 1px 9px; border-radius: 12px; letter-spacing: 1px; }
+  .tag.good { background: rgba(63,127,191,.25); color: #a8d2f7; border: 1px solid #3f7fbf; }
+  .tag.evil { background: rgba(176,58,58,.25); color: #f7b8b8; border: 1px solid #b03a3a; }
+  .tag.feature { background: rgba(201,162,39,.2); color: #ffe9a8; border: 1px solid #c9a227; }
+  .intro-ability { margin-top: 6px; font-size: 15px; line-height: 1.65; color: #f2eddd; }
+  .intro-tip { margin-top: 3px; font-size: 13px; line-height: 1.6; color: #a49d8a; }
+  .banner-defected {
+    text-align: center; font-size: 17px; font-weight: 800; letter-spacing: 1px;
+    color: #ffe9e9; background: linear-gradient(180deg, #b03a3a, #7e2424);
+    border-radius: 12px; padding: 13px 12px; margin-bottom: 14px;
+  }
+  .suggest-list { font-size: 15px; line-height: 1.9; color: #f2eddd; }
+  .suggest-list b { color: #ffe9a8; }
+
+  /* 身份卡牌（开局发卡 / 功能菜单里翻看） */
+  .idcard-scene { perspective: 1200px; width: min(84vw, 320px, calc((100dvh - 210px) * 0.716)); margin: 6px auto 4px; }
+  .idcard {
+    position: relative; width: 100%; aspect-ratio: 63 / 88;
+    transform-style: preserve-3d; transition: transform .85s cubic-bezier(.25,.7,.3,1.15);
+    cursor: pointer;
+  }
+  .idcard.flipped { transform: rotateY(180deg); cursor: default; }
+  .idcard-face {
+    position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: 0 18px 44px rgba(0,0,0,.65);
+  }
+  .idcard-back {
+    background:
+      radial-gradient(circle at 50% 42%, rgba(201,162,39,.28), transparent 58%),
+      repeating-radial-gradient(circle at 50% 42%, rgba(230,198,92,.10) 0 2px, transparent 2px 26px),
+      linear-gradient(165deg, #1d2740, #0d1220 70%);
+    border: 2px solid #c9a227;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: 22px;
+  }
+  .idcard-back::before {
+    content: ''; position: absolute; inset: 10px; border: 1px solid rgba(230,198,92,.65);
+    border-radius: 12px; pointer-events: none;
+  }
+  .idcard-back .emblem { width: 128px; height: 128px; color: #e6c65c; }
+  .idcard-back .back-title { font-size: 26px; font-weight: 800; letter-spacing: 10px; color: #e6c65c; text-indent: 10px; }
+  .idcard-back .back-hint { font-size: 14px; letter-spacing: 2px; color: #cfc9b8; animation: back-pulse 1.6s ease-in-out infinite; }
+  @keyframes back-pulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+  .idcard-front {
+    transform: rotateY(180deg);
+    border: 2px solid #c9a227; padding: 20px 18px 16px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .idcard-front::before {
+    content: ''; position: absolute; inset: 9px; border: 1px solid rgba(230,198,92,.55);
+    border-radius: 12px; pointer-events: none;
+  }
+  .idcard-front.good {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(125,184,240,.4), transparent 55%),
+      linear-gradient(170deg, #1d3d63, #0e1e38 72%);
+  }
+  .idcard-front.evil {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(240,138,138,.32), transparent 55%),
+      linear-gradient(170deg, #571d22, #2a0e13 72%);
+  }
+  .idcard-static {
+    position: relative; width: min(84vw, 320px, calc((100dvh - 210px) * 0.716)); aspect-ratio: 63 / 88; margin: 6px auto 4px;
+    border-radius: 18px; overflow: hidden; transform: none;
+    box-shadow: 0 18px 44px rgba(0,0,0,.65);
+  }
+  .idcard-icon {
+    width: 86px; height: 86px; border-radius: 50%; flex: none;
+    border: 2px solid #e6c65c; background: rgba(0,0,0,.32);
+    display: flex; align-items: center; justify-content: center; margin-top: 8px;
+  }
+  .idcard-icon svg { width: 52px; height: 52px; }
+  .idcard-front.good .idcard-icon { color: #a8d2f7; }
+  .idcard-front.evil .idcard-icon { color: #f7b8b8; }
+  .idcard-name { font-size: 38px; font-weight: 800; letter-spacing: 8px; text-indent: 8px; margin: 12px 0 8px; color: #f6efdb; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+  .idcard-front .faction-tag { font-size: 13px; }
+  .idcard-divider { width: 62%; height: 1px; margin: 14px 0 12px; background: linear-gradient(90deg, transparent, #c9a227, transparent); }
+  .idcard-ability { font-size: 15px; line-height: 1.65; color: #f2eddd; padding: 0 4px; }
+  .idcard-night {
+    margin-top: 12px; width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: center;
+    background: rgba(0,0,0,.3); border: 1px solid rgba(230,198,92,.35); border-radius: 12px;
+    padding: 10px 12px; font-size: 15px; line-height: 1.7; color: #f2eddd;
+  }
+  .idcard-night b { color: #ffe9a8; }
+  .idcard-night .night-label { font-size: 12px; letter-spacing: 3px; color: #b9b2a0; margin-bottom: 4px; }
+  .idcard-defected { margin-top: 10px; font-weight: 800; color: #ffb3b3; letter-spacing: 1px; }
+  .idcard-foot { margin-top: 12px; font-size: 11px; letter-spacing: 6px; text-indent: 6px; color: rgba(230,198,92,.75); }
+  #deal-modal .modal-box { background: transparent; border: none; box-shadow: none; padding-top: 6px; }
+  .deal-title { text-align: center; font-size: 20px; font-weight: 800; letter-spacing: 4px; color: #e6c65c; margin: 4px 0 2px; }
+  .deal-sub { text-align: center; color: #b9b2a0; font-size: 13px; margin: 0 0 6px; }
+
+  /* 功能菜单 */
+  .menu-item {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(201,162,39,.35);
+    border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; color: #f2eddd;
+    font-family: inherit;
+  }
+  .menu-item:active { background: rgba(201,162,39,.14); }
+  .menu-item .mi-title { font-size: 17px; font-weight: 800; letter-spacing: 1px; color: #ffe9a8; }
+  .menu-item .mi-desc { font-size: 13px; color: #a49d8a; margin-top: 3px; line-height: 1.55; }
+  .howto h3 { color: #e6c65c; font-size: 16px; margin: 16px 0 6px; letter-spacing: 1px; }
+  .howto p, .howto li { font-size: 14.5px; line-height: 1.75; color: #e8e3d5; }
+  .howto p { margin: 4px 0; }
+  .howto ol, .howto ul { margin: 4px 0; padding-left: 22px; }
+  .howto b { color: #ffe9a8; }
+
+  /* 准备 / 语音 */
+  .badge.ready { background: rgba(87,196,106,.22); color: #a5e3b0; border: 1px solid #57c46a; font-weight: 700; }
+  .badge.not-ready { background: rgba(255,255,255,.05); color: #8a8474; border: 1px solid #4a5268; }
+  .badge.mic { display: inline-flex; align-items: center; gap: 3px; background: rgba(87,196,106,.18); color: #a5e3b0; border: 1px solid #57c46a; }
+  .badge.mic.muted { background: rgba(255,255,255,.05); color: #8a8474; border-color: #4a5268; }
+  .badge.mic svg { width: 11px; height: 11px; }
+  .seat.voice-speaking .avatar {
+    border-color: #57c46a;
+    box-shadow: 0 0 0 3px rgba(87,196,106,.4), 0 0 16px rgba(87,196,106,.9);
+  }
+  #voice-btn {
+    position: fixed; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60;
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 15px; border-radius: 26px; cursor: pointer;
+    font-size: 14px; font-weight: 800; letter-spacing: 1px; font-family: inherit;
+    background: #232a3a; color: #e8e3d5; border: 1px solid #4a5268;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55);
+  }
+  #voice-btn svg { width: 19px; height: 19px; }
+  #voice-btn.live { background: linear-gradient(180deg, #3d9e57, #27703c); color: #eaffef; border-color: #57c46a; }
+  #voice-btn.muted { background: #2c3347; color: #b9b2a0; border-color: #4a5268; }
+  #voice-audios { display: none; }
+
+  .idcard-art {
+    width: 100%; height: 42%; flex: none; object-fit: cover; object-position: center 22%;
+    border: 1px solid rgba(230,198,92,.65); border-radius: 12px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.5);
+  }
+  .intro-card { display: flex; gap: 12px; }
+  .intro-thumb {
+    width: 62px; height: 84px; flex: none; object-fit: cover; object-position: center 22%;
+    border-radius: 9px; border: 1px solid rgba(230,198,92,.55);
+  }
+  .intro-main { flex: 1; min-width: 0; }
+  .end-thumb {
+    width: 30px; height: 30px; object-fit: cover; object-position: center 22%;
+    border-radius: 9px; border: 1px solid rgba(230,198,92,.55); vertical-align: middle; margin-right: 9px;
+  }
+  #voice-btn:disabled { opacity: .75; cursor: not-allowed; }
+
+  /* 功能键：左上角固定三条杠汉堡按钮，大厅+游戏中滚动时始终可见 */
+  #menu-btn {
+    position: fixed; left: 10px; top: 10px; z-index: 65;
+    width: 42px; height: 42px; border-radius: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(35,42,58,.94); color: #ffe9a8; border: 1px solid rgba(201,162,39,.65);
+    box-shadow: 0 10px 28px rgba(0,0,0,.55); padding: 0;
+  }
+  #menu-btn:active { transform: scale(.96); background: rgba(201,162,39,.28); }
+  #menu-btn svg { width: 25px; height: 25px; display: block; }
+
+  /* 局内打字：左下按钮 + 上滑面板；语音在右下，功能键固定左上角 */
+  #chat-btn {
+    position: fixed; left: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 65;
+    display: flex; align-items: center; gap: 8px; max-width: 44vw;
+    padding: 10px 14px; border-radius: 26px; cursor: pointer;
+    font-size: 14px; font-weight: 800; letter-spacing: 1px; font-family: inherit;
+    background: #232a3a; color: #e8e3d5; border: 1px solid #4a5268;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55);
+  }
+  #chat-btn svg { width: 19px; height: 19px; flex: none; }
+  #chat-btn .chat-btn-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #chat-btn:disabled { opacity: .78; cursor: not-allowed; font-size: 13px; padding: 12px 13px; }
+  #chat-unread {
+    position: absolute; top: -7px; right: -5px; min-width: 22px; height: 22px;
+    padding: 0 6px; border-radius: 11px; display: none; align-items: center; justify-content: center;
+    background: #c93a3a; color: #fff; border: 2px solid #141926;
+    font-size: 12px; font-weight: 800; line-height: 1;
+  }
+  #chat-panel {
+    position: fixed; left: 10px; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 70;
+    width: min(520px, calc(100vw - 20px)); max-height: min(72dvh, 620px);
+    display: flex; visibility: hidden; flex-direction: column; overflow: hidden;
+    background: rgba(16,20,30,.98); border: 1px solid rgba(201,162,39,.55);
+    border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.65);
+    transform: translateY(14px); opacity: 0; pointer-events: none;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  #chat-panel.open { visibility: visible; transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .chat-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 15px 11px; border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .chat-title { font-size: 17px; font-weight: 800; color: #ffe9a8; letter-spacing: 1px; }
+  .chat-subtitle { font-size: 12px; color: #a49d8a; margin-top: 2px; }
+  .chat-close {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+    background: #232a3a; color: #e8e3d5; border: 1px solid #4a5268; font-size: 18px;
+  }
+  #chat-list {
+    flex: 1; min-height: 180px; overflow-y: auto; padding: 13px 13px 8px;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  }
+  .chat-empty { text-align: center; color: #8a8474; font-size: 14px; padding: 34px 12px; line-height: 1.7; }
+  .chat-msg { display: flex; flex-direction: column; align-items: flex-start; margin: 0 0 11px; }
+  .chat-msg.mine { align-items: flex-end; }
+  .chat-meta { display: flex; align-items: center; gap: 6px; max-width: 88%; margin: 0 3px 4px;
+    font-size: 12px; color: #a49d8a; }
+  .chat-meta .chat-name { color: #cfc9b8; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-evil-tag { color: #ffb3b3; border: 1px solid #b03a3a; border-radius: 9px; padding: 0 6px; font-size: 11px; }
+  .chat-bubble {
+    max-width: 82%; padding: 10px 13px; border-radius: 16px 16px 16px 5px;
+    background: #242c40; color: #f2eddd; font-size: 15.5px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+  }
+  .chat-msg.mine .chat-bubble {
+    border-radius: 16px 16px 5px 16px;
+    background: linear-gradient(180deg, #d9b23c, #b08a1e); color: #1c1607; font-weight: 600;
+  }
+  .chat-msg.evil-only .chat-bubble { border: 1px solid rgba(240,138,138,.55); }
+  #chat-note { display: none; padding: 9px 14px; color: #ffb3b3; background: rgba(176,58,58,.14);
+    border-top: 1px solid rgba(176,58,58,.35); font-size: 13.5px; line-height: 1.5; text-align: center; }
+  .chat-compose {
+    display: flex; gap: 9px; padding: 11px; border-top: 1px solid rgba(255,255,255,.08);
+    background: rgba(255,255,255,.025);
+  }
+  #chat-input {
+    flex: 1; min-width: 0; padding: 12px 13px; font-size: 16px; border-radius: 12px;
+    border: 1px solid #3a4152; background: #12161f; color: #f2eddd; outline: none; font-family: inherit;
+  }
+  #chat-input:focus { border-color: #c9a227; }
+  #chat-input:disabled { opacity: .55; }
+  #chat-send {
+    flex: none; padding: 0 18px; border: none; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(180deg, #d9b23c, #b08a1e); color: #1c1607;
+    font-size: 16px; font-weight: 800; font-family: inherit;
+  }
+  #chat-send:disabled { opacity: .45; cursor: not-allowed; }
+  /* ===== 一屏版布局：整页不滚，长内容在各自区域内滚 ===== */
+  body:has(.wrap > #room:not(.hidden)) h1, body:has(.wrap > #room:not(.hidden)) .subtitle { display: none; }
+  #home, #room { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #home .card, #room .card { margin-bottom: 0; }
+  #home { gap: 8px; }
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .home-grid label { margin-top: 6px; }
+  .roomlist-card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .roomlist-card .room-list {
+    flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; padding-right: 2px;
+  }
+  #room { gap: 7px; }
+  .table-card {
+    flex: 1; min-height: min(80vw, 33dvh); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 6px 8px;
+  }
+  .table-card h2 { align-self: flex-start; margin-bottom: 2px; }
+  .action-scroll {
+    flex: 0 1 auto; min-height: 104px; max-height: 42dvh; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 7px;
+    padding-right: 2px;
+  }
+  .action-scroll .card { flex: none; }
+  .role-strip { flex: none; max-height: 19dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .role-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .role-head .smallbtn { padding: 5px 11px; font-size: 12.5px; }
+  .rolecard .hint { margin: 3px 0 0; }
+  .banner-defected { padding: 9px 10px; margin-bottom: 0; font-size: 15px; }
+  @media (max-height: 700px) {
+    .round-table { width: min(100%, 400px, 40dvh); }
+    .action-scroll { max-height: 38dvh; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>阿瓦隆</h1>
+  <p class="subtitle">迷 雾 之 中 · 谁 是 梅 林</p>
+
+  <!-- 首页 -->
+  <div id="home">
+    <div class="card">
+      <h2>开一局</h2>
+      <div class="home-grid">
+        <div>
+          <label>你的昵称</label>
+          <input type="text" id="nickname" maxlength="12" placeholder="比如：大哥">
+        </div>
+        <div>
+          <label>房间密码（可选）</label>
+          <input type="text" id="create-password" maxlength="12" placeholder="4–12 位，不填无密码" autocomplete="off">
+        </div>
+      </div>
+      <button class="btn" onclick="createRoom()">创建房间</button>
+      <div class="divider">— 或 —</div>
+      <div class="home-grid">
+        <div>
+          <label>朋友的房间号</label>
+          <input type="text" id="roomcode-input" maxlength="6" placeholder="输入房间号" style="text-transform:uppercase; letter-spacing:3px;">
+        </div>
+        <div>
+          <label>房间密码（有才填）</label>
+          <input type="text" id="join-password" maxlength="12" placeholder="无密码不用填" autocomplete="off">
+        </div>
+      </div>
+      <button class="btn secondary" onclick="joinRoom()">加入房间</button>
+      <div class="err" id="home-err"></div>
+      <div class="btn-row"><button class="btn secondary" onclick="openMenuItem('intro')">身份介绍</button><button class="btn secondary" onclick="openMenuItem('howto')">游戏玩法</button></div>
+    </div>
+    <div class="card roomlist-card">
+      <h2>所有房间 <span style="color:#8a8474;font-size:12px;font-weight:400;">5–10 人 · 有空位可直接进 · 🔒 需密码</span></h2>
+      <div id="room-list" class="room-list"><p class="hint">正在加载房间…</p></div>
+    </div>
+  </div>
+
+  <!-- 房间 -->
+  <div id="room" class="hidden"></div>
+</div>
+
+<!-- 功能菜单弹窗 -->
+<div id="intro-modal" class="modal-mask hidden" onclick="if (event.target === this) closeIntro()">
+  <div class="modal-box">
+    <div id="intro-body"></div>
+    <div class="btn-row">
+      <button class="btn secondary hidden" id="intro-back" onclick="openMenu()">返回菜单</button>
+      <button class="btn" id="intro-close" onclick="closeIntro()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 开局发卡弹窗 -->
+<div id="deal-modal" class="modal-mask hidden">
+  <div class="modal-box">
+    <div class="deal-title">你的身份卡</div>
+    <p class="deal-sub">别让旁边的人看到</p>
+    <div id="deal-body"></div>
+    <button class="btn hidden" id="deal-enter" onclick="closeDeal()">进入游戏</button>
+  </div>
+</div>
+<!-- 功能键：左上角固定三条杠；局内打字左下，语音键右下 -->
+<button id="menu-btn" onclick="openMenu()" aria-label="功能菜单" title="功能菜单">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+    <path d="M4 7h16M4 12h16M4 17h16"/>
+  </svg>
+</button>
+<!-- 局内打字：左下按钮 + 面板；功能键固定左上角，语音键在右下 -->
+<button id="chat-btn" class="hidden" onclick="toggleChatPanel()" aria-label="局内打字">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/></svg>
+  <span class="chat-btn-label" id="chat-btn-label">局内打字</span>
+  <span id="chat-unread"></span>
+</button>
+<div id="chat-panel" aria-label="局内打字面板">
+  <div class="chat-head">
+    <div>
+      <div class="chat-title" id="chat-title">局内打字</div>
+      <div class="chat-subtitle" id="chat-subtitle">房间内所有玩家可见</div>
+    </div>
+    <button class="chat-close" onclick="closeChatPanel()" aria-label="关闭聊天">×</button>
+  </div>
+  <div id="chat-list"></div>
+  <div id="chat-note"></div>
+  <div class="chat-compose">
+    <input type="text" id="chat-input" maxlength="200" placeholder="输入消息，最多 200 字"
+      autocomplete="off" onkeydown="chatInputKeydown(event)" oninput="updateChatUi()">
+    <button id="chat-send" onclick="sendChat()">发送</button>
+  </div>
+</div>
+<div id="voice-audios"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const ROLES = {
+  merlin:   { name: '梅林',           short: '梅林',     desc: '你知道谁是邪恶阵营（莫德雷德除外），但绝不能暴露自己。' },
+  percival: { name: '派西维尔',       short: '派西维尔', desc: '你能看到梅林和莫甘娜两个人，但分不清谁是谁。' },
+  loyal:    { name: '忠臣',           short: '忠臣',     desc: '你没有任何信息，靠观察和推理找出坏人。' },
+  servant:  { name: '仆从',           short: '仆从',     desc: '你是好人阵营，但梅林夜晚看你像坏人。刺杀前坏人若招募到你，你会倒戈坏人一起刺梅林。' },
+  morgana:  { name: '莫甘娜',         short: '莫甘娜',   desc: '你在派西维尔眼中和梅林长得一模一样，装好他。' },
+  assassin: { name: '刺客',           short: '刺客',     desc: '好人赢满 3 个任务后，你有一次机会指认梅林翻盘，刺杀前可先招募仆从。组队/投票时你还能提议提前刺杀，全部坏人同意才发动。' },
+  mordred:  { name: '莫德雷德',       short: '莫德雷德', desc: '梅林看不到你，你是邪恶阵营的暗棋。' },
+  oberon:   { name: '奥伯伦',         short: '奥伯伦',   desc: '你不认识队友，队友也不认识你，孤军奋战。' },
+  minion:   { name: '爪牙',           short: '爪牙',     desc: '邪恶阵营的一员，配合队友破坏任务。' },
+};
+// 按房间设置生成本局身份（与服务端一致：关掉的特殊身份用忠臣/爪牙补位）
+function effectiveRoles(n, settings) {
+  if (!ROLE_SETS[n]) return null;
+  const s = settings || {};
+  const roles = ROLE_SETS[n].map((role) => {
+    if (!s.percivalMorgana && role === 'percival') return 'loyal';
+    if (!s.percivalMorgana && role === 'morgana') return 'minion';
+    if (!s.oberon && role === 'oberon') return 'minion';
+    if (!s.mordred && role === 'mordred') return 'minion';
+    return role;
+  });
+  if (s.servant) {
+    const i = roles.indexOf('loyal');
+    if (i >= 0) roles[i] = 'servant';
+  }
+  return roles;
+}
+const ROLE_SETS = {
+  5: ['merlin','percival','loyal','morgana','assassin'],
+  6: ['merlin','percival','loyal','loyal','morgana','assassin'],
+  7: ['merlin','percival','loyal','loyal','morgana','assassin','oberon'],
+  8: ['merlin','percival','loyal','loyal','loyal','morgana','assassin','minion'],
+  9: ['merlin','percival','loyal','loyal','loyal','loyal','morgana','assassin','mordred'],
+  10:['merlin','percival','loyal','loyal','loyal','loyal','morgana','assassin','mordred','oberon'],
+};
+
+let state = null;
+let roomCode = null, token = null, es = null;
+let selectedTeam = new Set();
+let assassinPick = null;
+let assassinSent = false;
+let ladyPick = null;
+let recruitPick = null;
+let roleShown = true;
+let lastPhase = null;
+let speakCountdownTimer = null;
+let speakDirection = 'cw';
+let speakLeaderPos = 'first';
+let chatMessages = [];
+let chatUnread = 0;
+let chatPanelOpen = false;
+let chatSending = false;
+let chatRenderedSignature = '';
+let modalView = null;
+let roomListTimer = null;
+let roomListLoading = false;
+let roomPasswordDraft = '';
+
+// ---------- 音效与大厅音乐（WebAudio 合成，无音频文件） ----------
+function loadAudioPref(key) {
+  try { return localStorage.getItem(key) !== '0'; } catch (e) { return true; }
+}
+let soundEnabled = loadAudioPref('avalon_sound_enabled');
+let musicEnabled = loadAudioPref('avalon_music_enabled');
+let audioCtx = null;
+let sfxGain = null;
+let musicGain = null;
+let musicTimer = null;
+let musicStep = 0;
+let musicPlaying = false;
+
+function ensureAudio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) {
+    audioCtx = new Ctx();
+    sfxGain = audioCtx.createGain();
+    sfxGain.gain.value = 0.8;
+    sfxGain.connect(audioCtx.destination);
+    musicGain = audioCtx.createGain();
+    musicGain.gain.value = 0;
+    musicGain.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function playTone(freq, delay, duration, type, volume, endFreq) {
+  if (!soundEnabled || !audioCtx || !sfxGain) return;
+  const t = audioCtx.currentTime + (delay || 0);
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, t);
+  if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), t + duration);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(volume || 0.03, t + Math.min(0.018, duration / 3));
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  osc.connect(gain); gain.connect(sfxGain);
+  osc.start(t); osc.stop(t + duration + 0.03);
+}
+function playNoise(delay, duration, volume, filterFreq, endFilterFreq) {
+  if (!soundEnabled || !audioCtx || !sfxGain) return;
+  const t = audioCtx.currentTime + (delay || 0);
+  const len = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+  const buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const source = audioCtx.createBufferSource();
+  source.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(filterFreq || 1400, t);
+  if (endFilterFreq) filter.frequency.exponentialRampToValueAtTime(endFilterFreq, t + duration);
+  filter.Q.value = 0.8;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(volume || 0.02, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  source.connect(filter); filter.connect(gain); gain.connect(sfxGain);
+  source.start(t);
+}
+function playSfx(name) {
+  if (!soundEnabled || !audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  if (name === 'click') {
+    playTone(660, 0, 0.055, 'triangle', 0.032, 420);
+    playNoise(0, 0.028, 0.010, 1900);
+  } else if (name === 'flip') {
+    playNoise(0, 0.30, 0.022, 520, 1900);
+    [523.25, 659.25, 783.99].forEach((f, i) => playTone(f, 0.10 + i * 0.075, 0.24, 'sine', 0.024));
+  } else if (name === 'submit') {
+    playTone(523.25, 0, 0.16, 'triangle', 0.030);
+    playTone(783.99, 0.09, 0.22, 'triangle', 0.030);
+  } else if (name === 'voteYes') {
+    playTone(587.33, 0, 0.14, 'sine', 0.030, 880);
+  } else if (name === 'voteNo') {
+    playTone(392, 0, 0.16, 'sine', 0.028, 293.66);
+  } else if (name === 'card') {
+    playNoise(0, 0.13, 0.026, 1100, 650);
+    playTone(246.94, 0.02, 0.12, 'triangle', 0.022, 196);
+  } else if (name === 'questSuccess') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.10, 0.34, 'triangle', 0.032));
+  } else if (name === 'questFail') {
+    [329.63, 261.63, 196].forEach((f, i) => playTone(f, i * 0.13, 0.34, 'triangle', 0.030));
+  } else if (name === 'speakTurn') {
+    playTone(880, 0, 0.16, 'sine', 0.028);
+    playTone(1174.66, 0.11, 0.22, 'sine', 0.026);
+  } else if (name === 'chat') {
+    playTone(1046.5, 0, 0.10, 'sine', 0.016);
+  } else if (name === 'win') {
+    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => playTone(f, i * 0.12, 0.48, 'triangle', 0.034));
+  } else if (name === 'lose') {
+    [392, 329.63, 261.63, 196].forEach((f, i) => playTone(f, i * 0.16, 0.42, 'triangle', 0.030));
+  }
+}
+const MUSIC_CHORDS = [
+  [110, 164.81, 196, 261.63],       // Am7
+  [87.31, 130.81, 164.81, 220],     // Fmaj7
+  [130.81, 164.81, 196, 246.94],    // Cmaj7
+  [98, 146.83, 196, 246.94],        // G6
+];
+function playMusicChord() {
+  if (!musicPlaying || !audioCtx || !musicGain) return;
+  const chord = MUSIC_CHORDS[musicStep % MUSIC_CHORDS.length];
+  musicStep += 1;
+  const t = audioCtx.currentTime;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 920;
+  filter.connect(musicGain);
+  chord.forEach((freq) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.016, t + 0.85);
+    gain.gain.setValueAtTime(0.016, t + 2.35);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 3.45);
+    osc.connect(gain); gain.connect(filter);
+    osc.start(t); osc.stop(t + 3.5);
+  });
+  [0, 2, 1, 3].forEach((idx, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const start = t + 0.45 + i * 0.72;
+    osc.type = 'sine';
+    osc.frequency.value = chord[idx] * 2;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.013, start + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.72);
+    osc.connect(gain); gain.connect(filter);
+    osc.start(start); osc.stop(start + 0.78);
+  });
+}
+function startLobbyMusic() {
+  if (!musicEnabled || musicPlaying || roomCode) return;
+  const home = document.getElementById('home');
+  if (!home || home.classList.contains('hidden')) return;
+  if (!ensureAudio()) return;
+  musicPlaying = true;
+  const t = audioCtx.currentTime;
+  musicGain.gain.cancelScheduledValues(t);
+  musicGain.gain.setValueAtTime(musicGain.gain.value, t);
+  musicGain.gain.linearRampToValueAtTime(0.55, t + 0.8);
+  playMusicChord();
+  musicTimer = setInterval(playMusicChord, 3200);
+}
+function stopLobbyMusic() {
+  musicPlaying = false;
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  if (audioCtx && musicGain) {
+    const t = audioCtx.currentTime;
+    musicGain.gain.cancelScheduledValues(t);
+    musicGain.gain.setValueAtTime(musicGain.gain.value, t);
+    musicGain.gain.linearRampToValueAtTime(0, t + 0.35);
+  }
+}
+function saveAudioPref(key, enabled) {
+  try { localStorage.setItem(key, enabled ? '1' : '0'); } catch (e) { /* ignore */ }
+}
+function toggleSoundEnabled(button) {
+  soundEnabled = !soundEnabled;
+  saveAudioPref('avalon_sound_enabled', soundEnabled);
+  if (button) button.classList.toggle('on', soundEnabled);
+  if (soundEnabled) { ensureAudio(); playSfx('click'); }
+}
+function toggleMusicEnabled(button) {
+  musicEnabled = !musicEnabled;
+  saveAudioPref('avalon_music_enabled', musicEnabled);
+  if (button) button.classList.toggle('on', musicEnabled);
+  if (musicEnabled) startLobbyMusic();
+  else stopLobbyMusic();
+}
+function audioSettingsHtml() {
+  return '<h2 style="margin-top:18px;">声音</h2>' +
+    '<div class="setting-row"><div><div class="setting-name">音效</div>' +
+    '<div class="setting-desc">点击、翻卡、投票、出牌、任务结果等提示音</div></div>' +
+    '<button class="switch' + (soundEnabled ? ' on' : '') + '" onclick="toggleSoundEnabled(this)" aria-label="音效开关"></button></div>' +
+    '<div class="setting-row"><div><div class="setting-name">大厅音乐</div>' +
+    '<div class="setting-desc">首页轻柔背景音乐，进入房间后自动关闭</div></div>' +
+    '<button class="switch' + (musicEnabled ? ' on' : '') + '" onclick="toggleMusicEnabled(this)" aria-label="音乐开关"></button></div>';
+}
+// 浏览器自动播放限制：首次点击/触摸后才创建并恢复 AudioContext，随后大厅音乐开始。
+document.addEventListener('pointerdown', (event) => {
+  if (soundEnabled || musicEnabled) ensureAudio();
+  startLobbyMusic();
+  const target = event.target && event.target.closest
+    ? event.target.closest('button:not(:disabled), .chip, .seat.pickable, summary')
+    : null;
+  if (target) playSfx('click');
+}, true);
+document.addEventListener('keydown', () => {
+  if (soundEnabled || musicEnabled) ensureAudio();
+  startLobbyMusic();
+}, true);
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+async function api(pathname, body) {
+  const resp = await fetch(pathname, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.error || '请求失败，请重试');
+  return data;
+}
+function myName() { return document.getElementById('nickname').value.trim(); }
+function homeErr(msg) { document.getElementById('home-err').textContent = msg || ''; }
+
+function validRoomPasswordInput(value) {
+  return !value || /^[A-Za-z0-9]{4,12}$/.test(value);
+}
+async function createRoom() {
+  homeErr('');
+  if (!myName()) return homeErr('先填昵称');
+  const password = document.getElementById('create-password').value.trim();
+  if (!validRoomPasswordInput(password)) return homeErr('房间密码需为 4–12 位数字或字母');
+  try {
+    const d = await api('/api/create', { name: myName(), password: password || undefined });
+    enterRoom(d.room, d.token, d.state);
+  } catch (e) { homeErr(e.message); }
+}
+async function joinRoomByCode(code, password) {
+  const d = await api('/api/join', { room: code, name: myName(), password: password || undefined });
+  enterRoom(d.room, d.token, d.state);
+}
+async function joinRoom() {
+  homeErr('');
+  const code = document.getElementById('roomcode-input').value.trim().toUpperCase();
+  const password = document.getElementById('join-password').value.trim();
+  if (!myName()) return homeErr('先填昵称');
+  if (!code) return homeErr('先填房间号');
+  try {
+    await joinRoomByCode(code, password);
+  } catch (e) { homeErr(e.message); loadRooms(); }
+}
+async function joinListedRoom(code, hasPassword) {
+  homeErr('');
+  if (!myName()) {
+    homeErr('先填昵称');
+    document.getElementById('nickname').focus();
+    return;
+  }
+  let password = '';
+  if (hasPassword) {
+    password = prompt('这个房间有密码，请输入房间密码');
+    if (password === null) return;
+    password = password.trim();
+    if (!password) return homeErr('这个房间需要密码，请输入房间密码');
+  }
+  try {
+    await joinRoomByCode(code, password);
+  } catch (e) { homeErr(e.message); loadRooms(); }
+}
+function renderRoomList(rooms) {
+  const box = document.getElementById('room-list');
+  if (!box) return;
+  if (!Array.isArray(rooms) || !rooms.length) {
+    box.innerHTML = '<p class="hint">现在还没有房间，创建一个等朋友来吧。</p>';
+    return;
+  }
+  box.innerHTML = rooms.map((r) => {
+    const waiting = r.phase === 'lobby';
+    const full = r.playerCount >= r.openSeats;
+    const canJoin = waiting && !full;
+    const status = !waiting ? '游戏中' : full ? '已满员' : '等待中';
+    const buttonText = canJoin ? '进入' : status;
+    return '<div class="room-row"><div class="room-row-main">' +
+      '<div class="room-row-code">' + esc(r.code) +
+      (r.hasPassword ? ' <span class="room-lock" title="有密码">🔒</span>' : '') + '</div>' +
+      '<div class="room-row-meta">房主 ' + esc(r.hostName) + ' · ' + r.playerCount + '/' + r.openSeats +
+      ' 人 · ' + status + (r.hasPassword ? ' · 有密码' : '') + '</div></div>' +
+      '<button class="room-join-btn" ' + (canJoin ? '' : 'disabled') +
+      ' onclick="joinListedRoom(\'' + esc(r.code) + '\',' + (r.hasPassword ? 'true' : 'false') + ')">' +
+      buttonText + '</button></div>';
+  }).join('');
+}
+async function loadRooms() {
+  if (roomListLoading || roomCode) return;
+  roomListLoading = true;
+  try {
+    const resp = await fetch('/api/rooms');
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.error || '房间列表加载失败');
+    renderRoomList(data.rooms);
+  } catch (e) {
+    const box = document.getElementById('room-list');
+    if (box && !roomCode) box.innerHTML = '<p class="hint">房间列表暂时加载失败，稍后自动重试。</p>';
+  } finally {
+    roomListLoading = false;
+  }
+}
+function startRoomListPolling() {
+  if (roomListTimer) return;
+  loadRooms();
+  roomListTimer = setInterval(() => {
+    if (!roomCode && !document.getElementById('home').classList.contains('hidden')) loadRooms();
+  }, 3000);
+}
+function stopRoomListPolling() {
+  if (roomListTimer) { clearInterval(roomListTimer); roomListTimer = null; }
+}
+
+function enterRoom(code, tok, initialState) {
+  stopLobbyMusic();
+  stopRoomListPolling();
+  roomCode = code; token = tok;
+  chatMessages = []; chatUnread = 0; chatPanelOpen = false; chatRenderedSignature = '';
+  localStorage.setItem('avalon_room', code);
+  localStorage.setItem('avalon_token', tok);
+  localStorage.setItem('avalon_name', myName() || localStorage.getItem('avalon_name') || '');
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('room').classList.remove('hidden');
+  document.body.classList.add('in-room');
+  if (initialState) applyState(initialState);
+  connectSSE();
+}
+function connectSSE() {
+  if (es) es.close();
+  es = new EventSource('/api/events?room=' + encodeURIComponent(roomCode) + '&token=' + encodeURIComponent(token));
+  es.onmessage = (ev) => { try { applyState(JSON.parse(ev.data)); } catch (e) { /* ignore */ } };
+  es.addEventListener('voice-signal', (ev) => {
+    try { const m = JSON.parse(ev.data); handleVoiceSignal(m.fromPlayerId, m.data); } catch (e) { /* ignore */ }
+  });
+  es.addEventListener('chat-message', (ev) => {
+    try { receiveChatMessage(JSON.parse(ev.data)); } catch (e) { /* ignore */ }
+  });
+  es.onopen = () => {
+    // 断线重连后服务端会清语音在场，这里重新同步并重建连接
+    if (voice.joined) {
+      syncVoiceState();
+      voice.peers.forEach((entry, pid) => closeVoicePeer(pid));
+      reconcileVoicePeers();
+    }
+  };
+  // 断线时 EventSource 会自动重连，重连后服务端会推完整状态
+}
+function playStateTransitionSounds(prev, s) {
+  if (!prev || !s) return;
+  const questSettled = prev.phase === 'quest' && s.phase !== 'quest' && s.lastQuest &&
+    JSON.stringify(prev.lastQuest) !== JSON.stringify(s.lastQuest);
+  if (questSettled) playSfx(s.lastQuest.success ? 'questSuccess' : 'questFail');
+  if (s.speaking && s.speaking.currentId === s.you.id &&
+      (!prev.speaking || prev.speaking.currentId !== s.you.id)) {
+    playSfx('speakTurn');
+  }
+  if (prev.phase !== 'end' && s.phase === 'end') {
+    const name = s.winner === s.you.faction ? 'win' : 'lose';
+    if (questSettled) setTimeout(() => playSfx(name), 480);
+    else playSfx(name);
+  }
+}
+function applyState(s) {
+  const prevState = state;
+  const prevPhase = lastPhase;
+  if (s.phase !== lastPhase) {
+    selectedTeam = new Set();
+    speakDirection = 'cw';
+    speakLeaderPos = 'first';
+    assassinPick = null;
+    ladyPick = null;
+    recruitPick = null;
+    if (s.phase === 'assassinate' || s.phase === 'recruit') assassinSent = false;
+    lastPhase = s.phase;
+  }
+  state = s;
+  syncChatHistory(s.chatHistory);
+  render();
+  updateChatUi();
+  if (modalView === 'settings' && !document.getElementById('intro-modal').classList.contains('hidden')) {
+    const modal = document.getElementById('intro-modal');
+    const scrollTop = modal.scrollTop;
+    showModal(roomSettingsHtml(), true, 'settings');
+    modal.scrollTop = scrollTop;
+  }
+  reconcileVoicePeers();
+  applyVoiceLock();
+  playStateTransitionSounds(prevState, s);
+  // 开局（大厅 → 组队）发身份卡：扣着的卡，点开翻看再进入游戏；纯本地遮罩，不阻塞其他人。
+  // 断线重连时 prevPhase 为空，不会强制再翻。
+  if (prevPhase === 'lobby' && s.phase === 'propose') openDeal();
+}
+async function act(pathname, extra) {
+  try {
+    const d = await api(pathname, Object.assign({ room: roomCode, token }, extra || {}));
+    if (d.state) applyState(d.state);
+  } catch (e) { toast(e.message); }
+}
+function leaveRoom() {
+  if (!confirm('确定退出房间吗？')) return;
+  if (voice.joined) leaveVoice(true);
+  api('/api/leave', { room: roomCode, token }).catch(() => {});
+  if (es) es.close();
+  if (speakCountdownTimer) { clearInterval(speakCountdownTimer); speakCountdownTimer = null; }
+  localStorage.removeItem('avalon_room');
+  localStorage.removeItem('avalon_token');
+  state = null; roomCode = null; token = null; lastPhase = null;
+  chatMessages = []; chatUnread = 0; chatPanelOpen = false; chatRenderedSignature = '';
+  closeIntro(); closeDeal(); updateChatUi();
+  document.getElementById('room').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  document.body.classList.remove('in-room');
+  startRoomListPolling();
+  startLobbyMusic();
+}
+function copyCode() {
+  const done = () => toast('房间号已复制：' + roomCode);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(roomCode).then(done).catch(() => toast('房间号：' + roomCode));
+  } else {
+    toast('房间号：' + roomCode);
+  }
+}
+
+// ---------- 动作 ----------
+function startGame() { act('/api/start'); }
+function toggleReady() {
+  const me = state.players.find((p) => p.id === state.you.id);
+  act('/api/ready', { ready: !(me && me.ready) });
+}
+function restart() { act('/api/restart'); }
+function toggleTeam(id) {
+  if (selectedTeam.has(id)) selectedTeam.delete(id); else selectedTeam.add(id);
+  render();
+}
+function setSpeakDirection(d) { speakDirection = d; render(); }
+function setSpeakLeaderPos(p) { speakLeaderPos = p; render(); }
+function speakOptionsHtml() {
+  return '<p class="phase-sub">发言顺序（其他人从你左右两边开始轮，不算你）：</p><div class="chips">' +
+    '<div class="chip' + (speakDirection === 'cw' ? ' selected' : '') + '" onclick="setSpeakDirection(\'cw\')">顺时针</div>' +
+    '<div class="chip' + (speakDirection === 'ccw' ? ' selected' : '') + '" onclick="setSpeakDirection(\'ccw\')">逆时针</div>' +
+    '<div class="chip' + (speakLeaderPos === 'first' ? ' selected' : '') + '" onclick="setSpeakLeaderPos(\'first\')">我先发言</div>' +
+    '<div class="chip' + (speakLeaderPos === 'last' ? ' selected' : '') + '" onclick="setSpeakLeaderPos(\'last\')">我最后发言</div></div>';
+}
+function submitTeam() { playSfx('submit'); act('/api/propose', { team: [...selectedTeam], direction: speakDirection, leaderPosition: speakLeaderPos }); }
+function vote(approve) { playSfx(approve ? 'voteYes' : 'voteNo'); act('/api/vote', { approve }); }
+function playCard(success) { playSfx('card'); act('/api/quest', { success }); }
+function pickAssassin(id) {
+  assassinPick = id;
+  render();
+  // 建议实时发给坏人队友看（刺客的建议就是他当前选中的人）
+  act('/api/assassin-suggest', { targetId: id });
+}
+function pickRecruit(id) { recruitPick = id; render(); }
+function confirmRecruit() {
+  if (!recruitPick) return;
+  if (!confirm('招募「' + playerName(recruitPick) + '」？只有选中仆从才会成功，机会只有一次。')) return;
+  act('/api/recruit', { targetId: recruitPick });
+}
+function confirmAssassin() {
+  const pick = assassinPick || (state.you.evilInfo && state.you.evilInfo.yourSuggestion);
+  if (!pick || assassinSent) return;
+  assassinSent = true;
+  render();
+  act('/api/assassinate', { target: pick });
+}
+function toggleRole() { roleShown = !roleShown; render(); }
+function speakStart() { act('/api/speak-start', { direction: speakDirection, leaderPosition: speakLeaderPos }); }
+function speakNext() { act('/api/speak-next'); }
+function speakEnd() { act('/api/speak-end'); }
+function toggleSetting(key) {
+  if (!state || !state.settings) return;
+  const next = Object.assign({}, state.settings);
+  next[key] = !next[key];
+  act('/api/settings', { settings: next });
+}
+function setOpenSeats(openSeats) {
+  if (!state || !state.you.isHost || state.phase !== 'lobby') return;
+  act('/api/settings', { settings: state.settings, openSeats });
+}
+async function setRoomPassword(button) {
+  const wrap = button.closest('.password-controls');
+  const input = wrap ? wrap.querySelector('input') : null;
+  const password = input ? input.value.trim() : roomPasswordDraft.trim();
+  if (!/^[A-Za-z0-9]{4,12}$/.test(password)) return toast('房间密码需为 4–12 位数字或字母');
+  try {
+    const d = await api('/api/settings', { room: roomCode, token, password });
+    roomPasswordDraft = '';
+    if (d.state) applyState(d.state);
+    toast('房间密码已设置');
+  } catch (e) { toast(e.message); }
+}
+async function clearRoomPassword() {
+  try {
+    const d = await api('/api/settings', { room: roomCode, token, password: null });
+    roomPasswordDraft = '';
+    if (d.state) applyState(d.state);
+    toast('房间密码已关闭');
+  } catch (e) { toast(e.message); }
+}
+function pickLady(id) { ladyPick = id; render(); }
+function ladyCheck() { if (ladyPick) act('/api/lady-check', { targetId: ladyPick }); }
+function ladySkip() { act('/api/lady-skip'); }
+function earlyPropose() {
+  if (!confirm('提议提前刺杀？全部坏人同意后立即进入刺杀阶段，刺错梅林好人直接获胜。')) return;
+  act('/api/early-assassin-propose');
+}
+function earlyVote(approve) { act('/api/early-assassin-vote', { approve }); }
+
+// ---------- 局内打字 ----------
+function chatEvilOnlyPhase() {
+  return !!state && (state.phase === 'recruit' || state.phase === 'assassinate');
+}
+function chatLockedForMe() {
+  return chatEvilOnlyPhase() && state.you.faction !== 'evil';
+}
+function chatEnabled() {
+  return !!state && (!state.settings || state.settings.chat !== false);
+}
+function syncChatHistory(history) {
+  const byId = new Map();
+  // 保留刚收到、但可能还没进某份状态快照的实时消息；回大厅时清掉刺杀频道消息。
+  for (const msg of chatMessages) {
+    if (state && state.phase === 'lobby' && msg.evilOnly) continue;
+    if (msg && msg.id) byId.set(msg.id, msg);
+  }
+  for (const msg of (Array.isArray(history) ? history : [])) {
+    if (msg && msg.id) byId.set(msg.id, msg);
+  }
+  chatMessages = [...byId.values()]
+    .sort((a, b) => (a.ts || 0) - (b.ts || 0))
+    .slice(-100);
+}
+function receiveChatMessage(msg) {
+  if (!state || !msg || !msg.id) return;
+  if (chatMessages.some((m) => m.id === msg.id)) return;
+  chatMessages.push(msg);
+  chatMessages = chatMessages.slice(-100);
+  if (msg.playerId !== state.you.id) playSfx('chat');
+  if (!chatPanelOpen && msg.playerId !== state.you.id) chatUnread += 1;
+  updateChatUi(true);
+}
+function toggleChatPanel() {
+  if (!state || !chatEnabled()) return;
+  if (chatPanelOpen) closeChatPanel();
+  else openChatPanel();
+}
+function openChatPanel() {
+  if (!state || !chatEnabled()) return;
+  chatPanelOpen = true;
+  chatUnread = 0;
+  updateChatUi(true);
+  const input = document.getElementById('chat-input');
+  if (input && !input.disabled) setTimeout(() => input.focus(), 60);
+}
+function closeChatPanel() {
+  chatPanelOpen = false;
+  updateChatUi();
+}
+function chatTime(ts) {
+  const d = new Date(ts || Date.now());
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function renderChatList(forceScroll) {
+  const list = document.getElementById('chat-list');
+  if (!list || !state) return;
+  const signature = chatMessages.map((m) => m.id).join('|') + '#' + state.you.id;
+  if (signature === chatRenderedSignature && !forceScroll) return;
+  const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
+  chatRenderedSignature = signature;
+  if (!chatMessages.length) {
+    list.innerHTML = '<div class="chat-empty">还没有消息。<br>在下面输入框打字，房间里的人都能看到。</div>';
+    return;
+  }
+  list.innerHTML = chatMessages.map((msg) => {
+    const mine = msg.playerId === state.you.id;
+    return '<div class="chat-msg' + (mine ? ' mine' : '') + (msg.evilOnly ? ' evil-only' : '') + '">' +
+      '<div class="chat-meta"><span class="chat-name">' + esc(msg.name || '?') + (mine ? '（我）' : '') + '</span>' +
+      (msg.evilOnly ? '<span class="chat-evil-tag">坏人频道</span>' : '') +
+      '<span>' + chatTime(msg.ts) + '</span></div>' +
+      '<div class="chat-bubble">' + esc(msg.text || '') + '</div></div>';
+  }).join('');
+  if (chatPanelOpen && (forceScroll || nearBottom)) {
+    requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
+  }
+}
+function updateChatUi(forceScroll) {
+  const btn = document.getElementById('chat-btn');
+  const panel = document.getElementById('chat-panel');
+  const menuBtn = document.getElementById('menu-btn');
+  if (menuBtn) menuBtn.classList.remove('hidden');
+  if (!btn || !panel) return;
+  if (!state) {
+    btn.classList.add('hidden');
+    panel.classList.remove('open');
+    return;
+  }
+  btn.classList.remove('hidden');
+  const enabled = chatEnabled();
+  const locked = chatLockedForMe();
+  if (!enabled) chatPanelOpen = false;
+  btn.disabled = !enabled;
+  document.getElementById('chat-btn-label').textContent = enabled ? '局内打字' : '房主已关闭局内打字';
+  const unread = document.getElementById('chat-unread');
+  unread.textContent = chatUnread > 99 ? '99+' : String(chatUnread);
+  unread.style.display = enabled && !chatPanelOpen && chatUnread > 0 ? 'flex' : 'none';
+  panel.classList.toggle('open', enabled && chatPanelOpen);
+
+  const evilChannel = chatEvilOnlyPhase() && state.you.faction === 'evil';
+  document.getElementById('chat-title').textContent = evilChannel ? '坏人频道' : '局内打字';
+  document.getElementById('chat-subtitle').textContent = evilChannel
+    ? '刺杀讨论中，只有坏人能看到新消息'
+    : locked ? '刺杀讨论中，好人不能打字，也收不到坏人新消息'
+    : '房间内所有玩家可见';
+
+  const note = document.getElementById('chat-note');
+  let noteText = '';
+  if (!enabled) noteText = '房主已关闭局内打字。';
+  else if (locked) noteText = '刺杀讨论中，好人不能打字；坏人的新消息不会发给你。';
+  note.textContent = noteText;
+  note.style.display = noteText ? 'block' : 'none';
+
+  const input = document.getElementById('chat-input');
+  const send = document.getElementById('chat-send');
+  const canSend = enabled && !locked && !chatSending;
+  input.disabled = !canSend;
+  input.placeholder = !enabled ? '房主已关闭局内打字'
+    : locked ? '刺杀讨论中，好人不能打字'
+    : '输入消息，最多 200 字';
+  send.disabled = !canSend || !input.value.trim();
+  send.textContent = chatSending ? '发送中' : '发送';
+  renderChatList(!!forceScroll);
+}
+function chatInputKeydown(ev) {
+  if (ev.key === 'Enter' && !ev.shiftKey) {
+    ev.preventDefault();
+    sendChat();
+  }
+}
+async function sendChat() {
+  if (!state || chatSending) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  if ([...text].length > 200) { toast('消息太长，最多 200 字'); return; }
+  chatSending = true;
+  updateChatUi();
+  try {
+    await api('/api/chat', { room: roomCode, token, text });
+    input.value = '';
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    chatSending = false;
+    updateChatUi();
+    if (chatPanelOpen && !input.disabled) input.focus();
+  }
+}
+
+// ---------- 身份介绍 ----------
+const INTRO_ROLES = [
+  { key: 'merlin',   faction: 'good', ability: '开局看到除莫德雷德外的所有坏人。', tip: '藏好自己，刺客刺中你好人就输。' },
+  { key: 'percival', faction: 'good', ability: '看到梅林和莫甘娜两人，分不清谁真谁假。', tip: '保护真梅林，别被莫甘娜骗。' },
+  { key: 'loyal',    faction: 'good', ability: '没有特殊信息。', tip: '靠发言、投票和任务结果推理。' },
+  { key: 'servant',  faction: 'good', ability: '实际是好人，但梅林看你像坏人。', tip: '刺杀前坏人招募到你，你会倒戈坏人一起刺梅林。' },
+  { key: 'morgana',  faction: 'evil', ability: '在派西维尔眼里冒充梅林。', tip: '装得像梅林，把派西维尔带偏。' },
+  { key: 'assassin', faction: 'evil', ability: '好人赢 3 个任务后刺杀梅林翻盘；也可提议提前刺杀（全体坏人同意）。', tip: '刺杀前可先招募仆从，招到就多一个队友。' },
+  { key: 'mordred',  faction: 'evil', ability: '梅林看不到你。', tip: '大胆混进队伍，梅林拿你没办法。' },
+  { key: 'oberon',   faction: 'evil', ability: '不认队友、队友也不认你；梅林能看到你。', tip: '孤军奋战，别误伤队友的局。' },
+  { key: 'minion',   faction: 'evil', ability: '普通坏人，和队友互认。', tip: '混进队伍出失败牌，破坏任务。' },
+];
+const INTRO_FEATURES = [
+  { key: 'lady', name: '湖中仙女', ability: '第 2、3、4 轮任务后，持有者查验一人阵营，令牌传给被查者。', tip: '不能查自己和历任持有者，结果只有查验者能看到。' },
+  { key: 'earlyAssassin', name: '提前刺杀', ability: '组队/投票时刺客可提议提前刺杀，全体坏人同意才发动。', tip: '刺错梅林好人直接获胜，好人全程不知情。' },
+  { key: 'recruit', name: '招募仆从', ability: '刺杀前刺客先选一人招募，选中仆从则仆从倒戈坏人。', tip: '招募失败只有坏人知道；成功会公开广播倒戈，但不点名。' },
+];
+const WIN_RULES = '好人做成 3 个任务且梅林不被刺中获胜；<br>坏人破坏 3 个任务、或连续 5 次组队被否决、或刺中梅林获胜。';
+function introCardHtml(name, faction, ability, tip, count, mine, key) {
+  const tag = faction === 'good' ? '<span class="tag good">好人</span>'
+    : faction === 'evil' ? '<span class="tag evil">坏人</span>'
+    : '<span class="tag feature">玩法</span>';
+  return '<div class="intro-card' + (mine ? ' mine' : '') + '">' +
+    (key && ROLES[key] ? '<img class="intro-thumb" src="roles/' + key + '.webp" alt="' + esc(name) + '">' : '') +
+    '<div class="intro-main"><div class="intro-head">' +
+    '<span class="intro-name">' + esc(name) + '</span>' + tag +
+    (count > 1 ? '<span class="intro-count">× ' + count + ' 人</span>' : '') +
+    (mine ? '<span class="intro-count">← 你</span>' : '') + '</div>' +
+    '<div class="intro-ability">' + esc(ability) + '</div>' +
+    '<div class="intro-tip">' + esc(tip) + '</div></div></div>';
+}
+// ---------- 身份卡牌 ----------
+const ROLE_ICONS = {
+  merlin: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 52 L44 12"/><path d="M44 12 l-3 10 8-4-5-6z" fill="currentColor" stroke="none"/><path d="M12 44 l8 8"/><circle cx="18" cy="38" r="3" fill="currentColor" stroke="none"/></svg>',
+  percival: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 l16 6 v14 c0 13-7 22-16 28 C23 50 16 41 16 28 V14 z"/><path d="M32 20 v22 M24 29 h16"/></svg>',
+  loyal: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 54 V22 l12-12 12 12 v32"/><path d="M14 54 h36"/><path d="M32 10 v-4 M27 30 h10 v12 h-10 z"/></svg>',
+  servant: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10 a10 10 0 1 1 -10 10"/><circle cx="32" cy="20" r="4" fill="currentColor" stroke="none"/><path d="M18 54 c2-10 7-15 14-15 s12 5 14 15"/><path d="M46 14 l6-6 M46 22 h8"/></svg>',
+  morgana: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M42 8 a22 22 0 1 0 14 34 A26 26 0 0 1 42 8z"/><path d="M48 14 l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="currentColor" stroke="none"/></svg>',
+  assassin: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M46 6 C38 18 30 30 24 42 l-6 12 12-6 C42 42 54 34 58 22 L46 6z"/><path d="M18 46 l-8 8 M14 38 l12 12"/></svg>',
+  mordred: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 46 L18 18 l10 10 4-14 4 14 10-10 6 28 z"/><path d="M12 54 h40"/></svg>',
+  oberon: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="20"/><path d="M12 32 c6-9 12-13 20-13 s14 4 20 13 c-6 9-12 13-20 13 s-14-4-20-13z"/><circle cx="32" cy="32" r="5" fill="currentColor" stroke="none"/><path d="M16 48 L48 16"/></svg>',
+  minion: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 14 c-4 10-4 22 2 32 M46 14 c4 10 4 22-2 32"/><path d="M22 30 c4 4 16 4 20 0 M26 44 c4 3 8 3 12 0"/><circle cx="26" cy="24" r="2.5" fill="currentColor" stroke="none"/><circle cx="38" cy="24" r="2.5" fill="currentColor" stroke="none"/></svg>',
+};
+const CARD_EMBLEM = '<svg class="emblem" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">' +
+  '<circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="33"/>' +
+  '<path d="M50 14 L56 44 L86 50 L56 56 L50 86 L44 56 L14 50 L44 44 Z" fill="currentColor" stroke="none" opacity=".9"/>' +
+  '<circle cx="50" cy="50" r="6" fill="#0d1220"/></svg>';
+
+function nightInfoHtml() {
+  const s = state;
+  const ni = s.you.nightInfo;
+  if (ni && ni.players.length) {
+    const names = ni.players.map((p) => '<b>' + esc(p.name) + '</b>').join('、');
+    if (ni.kind === 'evil') return '以下玩家是邪恶阵营：<br>' + names;
+    if (ni.kind === 'merlinMorgana') return '梅林和莫甘娜就在这两人之中：<br>' + names;
+    if (ni.kind === 'teammates') return '你的邪恶队友：<br>' + names;
+  }
+  if (s.you.role === 'oberon') return '你看不到任何队友，<br>队友也看不到你。';
+  if (s.you.role === 'merlin') return '邪恶阵营里有你看不到的人<br>（莫德雷德对你隐形）。';
+  return '你没有任何夜晚信息，<br>靠发言和投票推理。';
+}
+// 身份卡正面（开局翻牌与功能菜单「我的身份卡」共用）
+function identityCardFrontHtml() {
+  const s = state;
+  const r = ROLES[s.you.role];
+  const faction = s.you.faction;
+  const ability = (INTRO_ROLES.find((d) => d.key === s.you.role) || {}).ability || r.desc;
+  let extra = '';
+  if (s.ladyHolderId === s.you.id) extra += '<div>你持有湖中仙女令牌。</div>';
+  const checks = s.you.ladyChecks || [];
+  if (checks.length) {
+    extra += '<div>查验记录：' + checks.map((c) =>
+      '<b>' + esc(c.targetName) + '</b> 是' + (c.faction === 'evil' ? '坏人' : '好人')).join('；') + '</div>';
+  }
+  return '<img class="idcard-art" src="roles/' + s.you.role + '.webp" alt="' + r.name + '">' +
+    '<div class="idcard-name">' + r.name + '</div>' +
+    '<div><span class="faction-tag">' + (faction === 'good' ? '好人阵营' : '邪恶阵营') + '</span></div>' +
+    '<div class="idcard-divider"></div>' +
+    '<div class="idcard-ability">' + esc(ability) + '</div>' +
+    (s.you.defected ? '<div class="idcard-defected">已倒戈 · 加入坏人团队</div>' : '') +
+    '<div class="idcard-night"><div class="night-label">夜 晚 信 息</div><div>' + nightInfoHtml() + '</div>' + extra + '</div>' +
+    '<div class="idcard-foot">AVALON</div>';
+}
+function openDeal() {
+  if (!state || !state.you.role) return;
+  const faction = state.you.faction;
+  document.getElementById('deal-body').innerHTML =
+    '<div class="idcard-scene"><div class="idcard" id="deal-card" onclick="flipDeal()">' +
+    '<div class="idcard-face idcard-back">' + CARD_EMBLEM +
+    '<div class="back-title">阿瓦隆</div><div class="back-hint">点击翻开你的身份卡</div></div>' +
+    '<div class="idcard-face idcard-front ' + faction + '">' + identityCardFrontHtml() + '</div>' +
+    '</div></div>';
+  document.getElementById('deal-enter').classList.add('hidden');
+  document.getElementById('deal-modal').classList.remove('hidden');
+}
+function flipDeal() {
+  const card = document.getElementById('deal-card');
+  if (!card || card.classList.contains('flipped')) return;
+  playSfx('flip');
+  card.classList.add('flipped');
+  setTimeout(() => document.getElementById('deal-enter').classList.remove('hidden'), 450);
+}
+function closeDeal() {
+  document.getElementById('deal-modal').classList.add('hidden');
+}
+
+// ---------- 功能菜单 ----------
+function showModal(html, showBack, view) {
+  modalView = view || null;
+  document.getElementById('intro-body').innerHTML = html;
+  document.getElementById('intro-back').classList.toggle('hidden', !showBack);
+  document.getElementById('intro-close').textContent = '关闭';
+  document.getElementById('intro-modal').classList.remove('hidden');
+  document.getElementById('intro-modal').scrollTop = 0;
+}
+function openMenu() {
+  const s = state;
+  const inRoom = !!s;
+  const inGame = inRoom && s.phase !== 'lobby' && s.you && s.you.role;
+  let h = '<h2>功能菜单</h2>';
+  if (inGame) {
+    h += '<button class="menu-item" onclick="openMenuItem(\'mycard\')"><div class="mi-title">我的身份卡</div>' +
+      '<div class="mi-desc">翻看自己的身份、能力和夜晚信息</div></button>';
+  }
+  h += '<button class="menu-item" onclick="openMenuItem(\'intro\')"><div class="mi-title">身份介绍</div>' +
+    '<div class="mi-desc">全部身份的能力与玩法提示</div></button>';
+  h += '<button class="menu-item" onclick="openMenuItem(\'howto\')"><div class="mi-title">游戏玩法</div>' +
+    '<div class="mi-desc">完整规则：流程、任务、刺杀与可选玩法</div></button>';
+  if (inRoom) {
+    h += '<button class="menu-item" onclick="openMenuItem(\'config\')"><div class="mi-title">本局配置</div>' +
+      '<div class="mi-desc">本局有哪些身份、开了哪些玩法</div></button>';
+    h += '<button class="menu-item" onclick="openMenuItem(\'settings\')"><div class="mi-title">房间设置</div>' +
+      '<div class="mi-desc">开放 ' + (s.openSeats || 10) + ' 座 · 房间密码' + (s.hasPassword ? '已开启' : '未开启') +
+      ' · 局内打字' + (s.settings && s.settings.chat === false ? '已关闭' : '已开启') +
+      '；身份玩法开关' + (s.you.isHost ? (s.phase === 'lobby' ? '可改' : '回大厅可改') : '只读') + '</div></button>';
+  }
+  h += audioSettingsHtml();
+  if (typeof voice !== 'undefined' && voice.joined) {
+    h += '<button class="menu-item" onclick="leaveVoice()"><div class="mi-title">退出语音</div>' +
+      '<div class="mi-desc">离开语音频道，游戏照常进行</div></button>';
+  }
+  showModal(h, false, 'menu');
+}
+function openMenuItem(view) {
+  if (view === 'mycard') {
+    const faction = state.you.faction;
+    showModal('<h2>我的身份卡</h2><div class="idcard-front idcard-static ' + faction + '">' +
+      identityCardFrontHtml() + '</div><p class="hint" style="text-align:center;">看完记得关掉，别让旁边的人看到。</p>', true, view);
+  } else if (view === 'intro') {
+    showModal(introHtml(), true, view);
+  } else if (view === 'howto') {
+    showModal(howtoHtml(), true, view);
+  } else if (view === 'config') {
+    showModal(configHtml(), true, view);
+  } else if (view === 'settings') {
+    showModal(roomSettingsHtml(), true, view);
+  }
+}
+function introHtml() {
+  const s = state;
+  const inGame = s && s.phase !== 'lobby' && s.you && s.you.role;
+  let h = '<h2>身份介绍</h2><div class="win-rules">' + WIN_RULES + '</div>';
+  let counts = {};
+  if (inGame) {
+    const list = s.roleList || effectiveRoles(Math.max(5, Math.min(10, s.playerCount)), s.settings) || [];
+    list.forEach((k) => { counts[k] = (counts[k] || 0) + 1; });
+  }
+  h += INTRO_ROLES.map((d) => introCardHtml(
+    ROLES[d.key].name, d.faction, d.ability, d.tip,
+    inGame ? (counts[d.key] || 0) : 1,
+    inGame && d.key === s.you.role, d.key
+  )).join('');
+  h += INTRO_FEATURES.map((f) => introCardHtml(f.name, 'feature', f.ability, f.tip, 1, false)).join('');
+  h += '<p class="hint" style="text-align:center;">仆从、湖中仙女在房间设置里开启后才有。</p>';
+  return h;
+}
+function howtoHtml() {
+  return '<h2>游戏玩法</h2><div class="howto">' +
+    '<h3>胜负条件</h3>' +
+    '<p><b>好人获胜</b>：做成 3 个任务，并且梅林不被刺客刺中。</p>' +
+    '<p><b>坏人获胜</b>：破坏 3 个任务；或组队连续被否决 5 次；或刺客刺中梅林。</p>' +
+    '<h3>每轮流程</h3><ol>' +
+    '<li><b>队长选人</b>：每局首任队长随机抽取，之后按座位顺序轮换。队长点头像选出本轮任务人数（圆桌中心有提示）。</li>' +
+    '<li><b>提交队伍</b>：队长提交后进入投票阶段。</li>' +
+    '<li><b>轮流发言</b>：提交队伍后自动开始。队长选发言顺序：顺时针或逆时针、自己先发言或最后发言；其他人从队长左右两边开始轮（不算队长），队长排最前或最后。每人 60 秒，说完点「我说完了」。</li>' +
+    '<li><b>全员投票</b>：赞成过半队伍才出发，平票算否决；投完公开每个人的票。发言不阻塞投票。</li>' +
+    '<li><b>任务出牌</b>：队员秘密出成功/失败牌，只公布失败牌张数。好人出失败牌按成功算。</li></ol>' +
+    '<h3>任务人数与失败牌</h3>' +
+    '<p>五轮任务人数随总人数变化，圆桌上方有标注。只要有 <b>1 张失败牌</b>任务就失败；<b>7 人以上第 4 轮需要 2 张失败牌</b>才算失败。</p>' +
+    '<p>队伍被否决就换下一位队长重新组队；<b>连续否决 5 次，坏人直接获胜</b>，别无脑反对。</p>' +
+    '<h3>刺杀梅林</h3>' +
+    '<p>好人赢满 3 个任务后，刺客指认一名玩家：是梅林坏人反胜，选错好人获胜。梅林要藏好，派西维尔要护好。</p>' +
+    '<h3>可选玩法（房主在大厅设置）</h3><ul>' +
+    '<li><b>湖中仙女</b>：第 2、3、4 轮任务后，持有者查验一人阵营（只有自己能看到），令牌传给被查者；不能查自己和历任持有者，也可以不查。</li>' +
+    '<li><b>提前刺杀</b>：组队/投票时刺客可提议提前刺杀，全体坏人（含奥伯伦）同意才发动，好人不知情；刺错好人直接胜。</li>' +
+    '<li><b>仆从与招募</b>：仆从是好人，但梅林看他像坏人。刺杀前刺客先选一人招募，选中仆从他就倒戈坏人、一起商量刺梅林；招错只有坏人知道。</li>' +
+    '<li><b>派西维尔+莫甘娜 / 奥伯伦 / 莫德雷德</b>：关掉后分别用忠臣/爪牙补位。</li></ul>' +
+    '<h3>小提示</h3><ul>' +
+    '<li>开局翻身份卡时别让旁边的人看到；游戏里点左上角三条杠「功能菜单 → 我的身份卡」可随时翻看。</li>' +
+    '<li>首页「所有房间」能看到等待中的房间，有空位可直接进入；带锁的房间要输入密码。房主可在房间设置里选开放座位（5–10）和开关房间密码。</li>' +
+    '<li>大厅里非房主点「准备」，全员准备后房主才能开局。</li>' +
+    '<li>房间里可点语音按键开麦说话；轮流发言时只有当前发言人能开麦，不到自己发言队长也要闭麦，发言结束恢复。刷新或断网重连会自动回到原身份。</li>' +
+    '<li>左下角可局内打字，房主能在左上角三条杠「功能菜单 → 房间设置」里随时开关；刺杀讨论时只有坏人能打字，好人收不到坏人新消息。</li>' +
+    '<li>首页有轻柔大厅音乐，进入房间自动关闭；音效和音乐可在左上角三条杠功能菜单里分别开关。</li></ul>' +
+    '</div>';
+}
+function openSeatsHtml(readOnly) {
+  const s = state;
+  const openSeats = s.openSeats || 10;
+  const editable = !readOnly && !!(s.you && s.you.isHost && s.phase === 'lobby');
+  let h = '<div class="setting-row"><div><div class="setting-name">开放座位</div>' +
+    '<div class="setting-desc">当前 ' + s.playerCount + '/' + openSeats + ' 人。人数达到开放座位即满员；' +
+    (editable ? '不能设得比当前人数少。' : '只有房主在大厅能改。') + '</div></div>' +
+    '<div class="seat-options" aria-label="开放座位">';
+  for (let n = 5; n <= 10; n++) {
+    h += '<button class="seat-option' + (n === openSeats ? ' selected' : '') + '"' +
+      (editable && n >= s.playerCount ? ' onclick="setOpenSeats(' + n + ')"' : ' disabled') +
+      ' aria-label="开放 ' + n + ' 个座位">' + n + '</button>';
+  }
+  return h + '</div></div>';
+}
+function roomPasswordHtml(readOnly) {
+  const s = state;
+  const editable = !readOnly && !!(s.you && s.you.isHost && s.phase === 'lobby');
+  let h = '<div class="setting-row" style="display:block;"><div><div class="setting-name">房间密码 ' +
+    (s.hasPassword ? '🔒 已开启' : '未开启') + '</div>' +
+    '<div class="setting-desc">' + (s.hasPassword
+      ? '新玩家加入时必须输入密码；密码原文不会显示在这里。'
+      : '开启后，新玩家加入时必须输入 4–12 位数字或字母密码。') +
+    (editable ? '' : ' 只有房主在大厅能改。') + '</div></div>';
+  if (editable) {
+    h += '<div class="password-controls">' +
+      '<input type="text" maxlength="12" placeholder="' + (s.hasPassword ? '输入新密码' : '设置 4–12 位密码') +
+      '" value="' + esc(roomPasswordDraft) + '" autocomplete="off" ' +
+      'oninput="roomPasswordDraft = this.value">' +
+      '<button class="smallbtn" onclick="setRoomPassword(this)">' + (s.hasPassword ? '修改' : '开启') + '</button>' +
+      (s.hasPassword ? '<button class="smallbtn" onclick="clearRoomPassword()">关闭密码</button>' : '') +
+      '</div>';
+  }
+  return h + '</div>';
+}
+function roomSettingsHtml() {
+  const s = state;
+  const settings = s.settings || {};
+  const isHost = !!(s.you && s.you.isHost);
+  const inLobby = s.phase === 'lobby';
+  let h = '<h2>房间设置</h2>';
+  h += '<p class="phase-sub" style="text-align:center;">' +
+    (isHost ? '你是房主。局内打字任何阶段都能开关；身份玩法只能在大厅改。'
+      : '只有房主能改设置，你这里只能看。') + '</p>';
+  // 局内打字单独置顶，游戏中也可随时开关
+  h += '<div class="setting-row"><div><div class="setting-name">局内打字</div>' +
+    '<div class="setting-desc">左下角文字聊天。关闭后全员不能打字；刺杀讨论时只有坏人能打字。</div></div>' +
+    '<button class="switch' + (settings.chat ? ' on' : '') + '"' +
+    (isHost ? ' onclick="toggleSetting(\'chat\')"' : ' disabled') +
+    ' aria-label="局内打字"></button></div>';
+  h += openSeatsHtml() + roomPasswordHtml();
+  h += '<h2 style="margin-top:18px;">身份玩法</h2>';
+  if (!inLobby) {
+    h += '<p class="hint" style="text-align:center;">游戏进行中，身份玩法只读；回大厅后房主才能改。</p>';
+  }
+  h += SETTING_DEFS.filter((d) => d.key !== 'chat').map((d) =>
+    '<div class="setting-row"><div><div class="setting-name">' + d.name + '</div>' +
+    '<div class="setting-desc">' + d.desc + '</div></div>' +
+    '<button class="switch' + (settings[d.key] ? ' on' : '') + '"' +
+    (isHost && inLobby ? ' onclick="toggleSetting(\'' + d.key + '\')"' : ' disabled') +
+    ' aria-label="' + d.name + '"></button></div>'
+  ).join('');
+  const n = Math.max(5, Math.min(10, s.playerCount));
+  const roles = effectiveRoles(n, settings);
+  if (roles) {
+    h += '<p class="hint" style="margin-top:12px;">' + (inLobby ? '本局 ' : '当前 ') + n + ' 人身份：' +
+      roles.map((r) => ROLES[r].short).join('、') +
+      (settings.lady ? '，带湖中仙女' : '，无湖中仙女') +
+      (settings.chat ? '，局内打字开' : '，局内打字关') +
+      '，开放 ' + (s.openSeats || 10) + ' 座，房间密码' + (s.hasPassword ? '已开启' : '未开启') + '。</p>';
+  }
+  return h;
+}
+function configHtml() {
+  const s = state;
+  const settings = s.settings || {};
+  const inGame = s.phase !== 'lobby';
+  const n = Math.max(5, Math.min(10, s.playerCount));
+  const list = inGame
+    ? (s.roleList || effectiveRoles(n, settings) || [])
+    : (effectiveRoles(n, settings) || []);
+  const counts = {};
+  list.forEach((k) => { counts[k] = (counts[k] || 0) + 1; });
+  let h = '<h2>本局配置</h2>';
+  h += '<p class="phase-sub" style="text-align:center;">' + (inGame ? '本局 ' + s.playerCount + ' 人' : '当前 ' + s.playerCount + ' 人（按 ' + n + ' 人预览）') +
+    '，只显示身份种类，不显示谁是谁。</p>';
+  h += INTRO_ROLES.filter((d) => counts[d.key]).map((d) =>
+    introCardHtml(ROLES[d.key].name, d.faction, d.ability, d.tip, counts[d.key],
+      !!(s.you && s.you.role === d.key), d.key)
+  ).join('');
+  h += '<h2 style="margin-top:16px;">房间</h2>' + openSeatsHtml(true) + roomPasswordHtml(true);
+  h += '<h2 style="margin-top:16px;">玩法开关</h2>';
+  h += SETTING_DEFS.map((d) =>
+    '<div class="setting-row"><div><div class="setting-name">' + d.name + '</div>' +
+    '<div class="setting-desc">' + d.desc + '</div></div>' +
+    '<span class="tag ' + (settings[d.key] ? 'feature' : '') + '"' +
+    (settings[d.key] ? '' : ' style="border:1px solid #4a5268;color:#8a8474;"') + '>' +
+    (settings[d.key] ? '已开启' : '未开启') + '</span></div>'
+  ).join('');
+  h += '<p class="hint" style="text-align:center;margin-top:10px;">在左上角三条杠「功能菜单 → 房间设置」里改：局内打字随时可开关，开放座位、房间密码和身份玩法回大厅改；这里只读。</p>';
+  return h;
+}
+function closeIntro() {
+  modalView = null;
+  document.getElementById('intro-modal').classList.add('hidden');
+}
+
+
+// ---------- 语音开麦（WebRTC 全网状，信令走服务器转发） ----------
+// 发起方规则：playerId 较小的一方发 offer，避免双方同时 offer 冲突。
+// ICE 只用公共 STUN 不做 TURN：个别严格 NAT 网络可能连不上，游戏本身不受影响。
+const MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0 M12 18 v3"/></svg>';
+const MIC_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11 a7 7 0 0 0 14 0 M12 18 v3 M4 4 l16 16"/></svg>';
+const voice = {
+  joined: false, muted: false, stream: null,
+  peers: new Map(),      // playerId -> { pc, audioEl, analyser, pendingIce: [] }
+  audioCtx: null, localAnalyser: null,
+  speaking: new Set(),   // 正在说话的 playerId（含自己）
+  meterTimer: null,
+};
+// 刺杀讨论只有坏人阵营能开麦：recruit/assassinate 阶段好人（含未倒戈仆从）强制闭麦且听不到坏人频道
+function voiceLocked() {
+  return !!state && (state.phase === 'recruit' || state.phase === 'assassinate') &&
+    state.you.faction !== 'evil';
+}
+// 轮流发言只有当前发言人能开麦：不到自己发言，队长/房主也闭麦
+function speakingLocked() {
+  return !!state && !!state.speaking && state.speaking.currentId !== state.you.id;
+}
+function micLocked() { return voiceLocked() || speakingLocked(); }
+function applyVoiceLock() {
+  const locked = micLocked();
+  if (voice.stream) {
+    // voice.muted 是手动静音：轮到自己且没手动静音则自动开麦，手动静过音保持静音可自己点开；
+    // 发言结束恢复到发言前的手动状态，不强行打开手动静音的人
+    voice.stream.getAudioTracks().forEach((t) => { t.enabled = !voice.muted && !locked; });
+  }
+  // 远端兜底：刺杀阶段好人听不到坏人频道；轮流发言时只听当前发言人，非发言人音轨静音
+  voice.peers.forEach((entry, pid) => {
+    if (entry.audioEl) {
+      entry.audioEl.muted = voiceLocked() ||
+        (!!state && !!state.speaking && state.speaking.currentId !== pid);
+    }
+  });
+  if (locked && state && voice.speaking.delete(state.you.id)) paintVoiceSpeaking();
+}
+function syncVoiceState() {
+  if (!roomCode || !token) return;
+  api('/api/voice-state', { room: roomCode, token, joined: voice.joined, muted: voice.muted })
+    .then((d) => { if (d.state) applyState(d.state); })
+    .catch(() => { /* 语音同步失败不影响游戏 */ });
+}
+function sendSignal(toPlayerId, data) {
+  api('/api/voice-signal', { room: roomCode, token, toPlayerId, data }).catch(() => {});
+}
+async function toggleVoice() {
+  if (speakingLocked()) { toast('轮流发言中，只有发言人能开麦'); return; }
+  if (voiceLocked()) { toast('刺杀讨论中，好人不能开麦'); return; }
+  if (!voice.joined) return joinVoice();
+  voice.muted = !voice.muted;
+  applyVoiceLock();
+  syncVoiceState();
+  render();
+}
+async function joinVoice() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof RTCPeerConnection === 'undefined') {
+    toast('这个浏览器不支持语音开麦，换 Chrome 或 Safari 试试');
+    return;
+  }
+  try {
+    voice.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
+  } catch (e) {
+    toast('麦克风权限被拒绝，在浏览器设置里允许麦克风后再点开麦');
+    return;
+  }
+  voice.joined = true;
+  voice.muted = false;
+  applyVoiceLock();
+  startVoiceMeter();
+  syncVoiceState();
+  reconcileVoicePeers();
+  render();
+  toast('已加入语音，可以说话了');
+}
+function leaveVoice(silent) {
+  voice.peers.forEach((entry, pid) => closeVoicePeer(pid));
+  if (voice.stream) { voice.stream.getTracks().forEach((t) => t.stop()); voice.stream = null; }
+  voice.joined = false;
+  voice.muted = false;
+  voice.speaking.clear();
+  stopVoiceMeter();
+  if (!silent) {
+    syncVoiceState();
+    closeIntro();
+    render();
+    toast('已退出语音');
+  }
+}
+function createVoicePeer(pid) {
+  const pc = new RTCPeerConnection({
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
+    ],
+  });
+  const entry = { pc, audioEl: null, analyser: null, pendingIce: [] };
+  voice.peers.set(pid, entry);
+  if (voice.stream) voice.stream.getTracks().forEach((t) => pc.addTrack(t, voice.stream));
+  pc.onicecandidate = (ev) => {
+    if (ev.candidate) sendSignal(pid, { type: 'ice', candidate: ev.candidate.toJSON() });
+  };
+  pc.ontrack = (ev) => {
+    let el = entry.audioEl;
+    if (!el) {
+      el = document.createElement('audio');
+      el.autoplay = true;
+      el.playsInline = true;
+      document.getElementById('voice-audios').appendChild(el);
+      entry.audioEl = el;
+    }
+    el.srcObject = ev.streams[0];
+    el.muted = voiceLocked() ||
+      (!!state && !!state.speaking && state.speaking.currentId !== pid);
+    el.play().catch(() => { /* 需要用户手势时点一下开麦按钮即可 */ });
+    entry.analyser = makeAnalyser(ev.streams[0]);
+  };
+  pc.onconnectionstatechange = () => {
+    if (['failed', 'closed'].includes(pc.connectionState)) closeVoicePeer(pid);
+  };
+  return entry;
+}
+function closeVoicePeer(pid) {
+  const entry = voice.peers.get(pid);
+  if (!entry) return;
+  voice.peers.delete(pid);
+  try { entry.pc.close(); } catch (e) { /* ignore */ }
+  if (entry.audioEl) { entry.audioEl.srcObject = null; entry.audioEl.remove(); }
+  if (voice.speaking.delete(pid)) paintVoiceSpeaking();
+}
+async function offerTo(pid) {
+  const entry = voice.peers.get(pid) || createVoicePeer(pid);
+  try {
+    const offer = await entry.pc.createOffer();
+    await entry.pc.setLocalDescription(offer);
+    sendSignal(pid, { type: 'offer', sdp: entry.pc.localDescription.sdp });
+  } catch (e) { /* 单个连接失败不影响其他人 */ }
+}
+function reconcileVoicePeers() {
+  if (!voice.joined || !state) return;
+  const myId = state.you.id;
+  const joinedOthers = state.players.filter((p) => p.id !== myId && p.voice && p.voice.joined);
+  const joinedIds = new Set(joinedOthers.map((p) => p.id));
+  // 对方退出语音/离开房间：关连接
+  [...voice.peers.keys()].forEach((pid) => { if (!joinedIds.has(pid)) closeVoicePeer(pid); });
+  // 新加入者：id 较小的一方发 offer
+  joinedOthers.forEach((p) => {
+    if (!voice.peers.has(p.id) && myId < p.id) offerTo(p.id);
+  });
+}
+async function handleVoiceSignal(fromId, data) {
+  if (!voice.joined || !data) return;
+  const entry = voice.peers.get(fromId) || createVoicePeer(fromId);
+  const pc = entry.pc;
+  try {
+    if (data.type === 'offer') {
+      if (pc.signalingState !== 'stable') {
+        // 冲突时 id 较小的一方坚持自己的 offer，较大的一方回滚接受对方的
+        if (state && state.you.id < fromId) return;
+        await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
+      }
+      await pc.setRemoteDescription({ type: 'offer', sdp: data.sdp });
+      for (const c of entry.pendingIce.splice(0)) await pc.addIceCandidate(c).catch(() => {});
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      sendSignal(fromId, { type: 'answer', sdp: pc.localDescription.sdp });
+    } else if (data.type === 'answer') {
+      await pc.setRemoteDescription({ type: 'answer', sdp: data.sdp });
+      for (const c of entry.pendingIce.splice(0)) await pc.addIceCandidate(c).catch(() => {});
+    } else if (data.type === 'ice' && data.candidate) {
+      if (pc.remoteDescription) await pc.addIceCandidate(data.candidate).catch(() => {});
+      else entry.pendingIce.push(data.candidate);
+    }
+  } catch (e) { /* 单条信令失败不影响游戏 */ }
+}
+// 说话检测：本地+远端流音量分析，座位绿圈
+function makeAnalyser(stream) {
+  try {
+    if (!voice.audioCtx) voice.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (voice.audioCtx.state === 'suspended') voice.audioCtx.resume();
+    const srcNode = voice.audioCtx.createMediaStreamSource(stream);
+    const analyser = voice.audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    srcNode.connect(analyser);
+    return analyser;
+  } catch (e) { return null; }
+}
+function analyserLevel(analyser) {
+  if (!analyser) return 0;
+  const buf = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+  return Math.sqrt(sum / buf.length);
+}
+function startVoiceMeter() {
+  stopVoiceMeter();
+  if (voice.stream) voice.localAnalyser = makeAnalyser(voice.stream);
+  voice.meterTimer = setInterval(() => {
+    if (!voice.joined || !state) return;
+    const now = new Set();
+    if (!voice.muted && !micLocked() && analyserLevel(voice.localAnalyser) > 0.045) now.add(state.you.id);
+    voice.peers.forEach((entry, pid) => {
+      if ((!entry.audioEl || !entry.audioEl.muted) && analyserLevel(entry.analyser) > 0.045) now.add(pid);
+    });
+    const changed = now.size !== voice.speaking.size || [...now].some((id) => !voice.speaking.has(id));
+    if (changed) { voice.speaking = now; paintVoiceSpeaking(); }
+  }, 160);
+}
+function stopVoiceMeter() {
+  if (voice.meterTimer) { clearInterval(voice.meterTimer); voice.meterTimer = null; }
+}
+function paintVoiceSpeaking() {
+  document.querySelectorAll('.seat[data-seat-id]').forEach((el) => {
+    el.classList.toggle('voice-speaking', voice.speaking.has(el.dataset.seatId));
+  });
+}
+function voiceButtonHtml() {
+  if (speakingLocked()) {
+    return '<button id="voice-btn" class="muted" disabled>' + MIC_OFF_SVG + '轮流发言中，只有发言人能开麦</button>';
+  }
+  if (voiceLocked()) {
+    return '<button id="voice-btn" class="muted" disabled>' + MIC_OFF_SVG + '刺杀讨论中，好人不能开麦</button>';
+  }
+  if (!voice.joined) {
+    return '<button id="voice-btn" onclick="toggleVoice()">' + MIC_SVG + '开麦语音</button>';
+  }
+  if (voice.muted) {
+    return '<button id="voice-btn" class="muted" onclick="toggleVoice()">' + MIC_OFF_SVG + '已静音</button>';
+  }
+  return '<button id="voice-btn" class="live" onclick="toggleVoice()">' + MIC_SVG + '开麦中</button>';
+}
+
+// ---------- 渲染 ----------
+function playerName(id) {
+  const p = state.players.find((x) => x.id === id);
+  return p ? p.name : '?';
+}
+function speakRemaining() {
+  if (!state || !state.speaking) return 0;
+  return Math.max(0, Math.ceil((state.speaking.deadline - Date.now()) / 1000));
+}
+function updateSpeakCountdown() {
+  const txt = String(speakRemaining());
+  document.querySelectorAll('.speak-secs').forEach((el) => { el.textContent = txt; });
+}
+function syncSpeakCountdown() {
+  // 只更新秒数元素，不整页重渲染，免得打断组队选人
+  if (state && state.speaking) {
+    updateSpeakCountdown();
+    if (!speakCountdownTimer) speakCountdownTimer = setInterval(updateSpeakCountdown, 250);
+  } else if (speakCountdownTimer) {
+    clearInterval(speakCountdownTimer);
+    speakCountdownTimer = null;
+  }
+}
+function tableCenterHtml() {
+  const s = state;
+  if (s.phase === 'lobby') {
+    const openSeats = s.openSeats || 10;
+    const empty = Math.max(0, openSeats - s.playerCount);
+    return '<div class="tc-main">' + s.playerCount + '/' + openSeats + ' 人</div>' +
+      '<div class="tc-sub">等待开局<br>' + (empty ? '还差 ' + empty + ' 个空位' : '座位已满') + '</div>';
+  }
+  let main = '';
+  let sub = '';
+  if (s.phase === 'propose' || s.phase === 'vote') {
+    main = '第 ' + (s.questIndex + 1) + ' 轮任务';
+    sub = '需 ' + s.questSizes[s.questIndex] + ' 人 · ' + (s.phase === 'propose' ? '队长组队' : '全员投票');
+  } else if (s.phase === 'quest') {
+    main = '第 ' + (s.questIndex + 1) + ' 轮任务';
+    sub = '任务进行中';
+  } else if (s.phase === 'lady') {
+    main = '湖中仙女';
+    sub = '<b>' + esc(playerName(s.ladyHolderId)) + '</b> 查验中';
+  } else if (s.phase === 'recruit') {
+    main = '招募仆从';
+    sub = '刺客行动中';
+  } else if (s.phase === 'assassinate') {
+    main = '刺客指认';
+    sub = '谁是梅林？';
+  } else if (s.phase === 'end') {
+    main = '游戏结束';
+    sub = s.winner === 'good' ? '好人阵营获胜' : '邪恶阵营获胜';
+  }
+  if (s.speaking) {
+    sub += '<br><b>' + esc(playerName(s.speaking.currentId)) + '</b> 发言中 · <span class="speak-secs">' +
+      speakRemaining() + '</span> 秒';
+  }
+  return '<div class="tc-main">' + main + '</div><div class="tc-sub">' + sub + '</div>';
+}
+function playersHtml(showTeam) {
+  const s = state;
+  const team = showTeam && s.proposedTeam ? s.proposedTeam : [];
+  const n = s.phase === 'lobby' ? (s.openSeats || 10) : s.players.length;
+  const speakingId = s.speaking ? s.speaking.currentId : null;
+  // 组队阶段且我是队长时，点头像选人，与下方 chips 共用 selectedTeam
+  const leader = s.players.find((p) => p.isLeader);
+  const canPickTeam = s.phase === 'propose' && leader && leader.id === s.you.id;
+  // 湖中仙女阶段且我是持有者时，点头像选查验对象（不能选自己和历任持有者）
+  const ladyHistory = s.ladyHistory || [];
+  const canPickLady = s.phase === 'lady' && s.ladyHolderId === s.you.id;
+  // 招募阶段且我是刺客时，点头像选招募目标（不能选自己）
+  const canPickRecruit = s.phase === 'recruit' && s.you.role === 'assassin';
+  let h = '<div class="round-table"><div class="table-center">' + tableCenterHtml() + '</div>';
+  if (s.phase === 'lobby') {
+    for (let i = s.players.length; i < n; i++) {
+      const angle = (-90 + i * 360 / n) * Math.PI / 180;
+      const x = 50 + 42 * Math.cos(angle);
+      const y = 50 + 42 * Math.sin(angle);
+      h += '<div class="seat empty-seat" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%;">' +
+        '<div class="avatar-wrap"><div class="avatar">+</div></div>' +
+        '<div class="seat-name">空位</div>' +
+        '<div class="seat-badges"><span class="badge empty">可加入</span></div></div>';
+    }
+  }
+  h += s.players.map((p, i) => {
+    // 座位沿圆周均匀分布，第一个座位在正上方，顺时针排
+    const angle = (-90 + i * 360 / n) * Math.PI / 180;
+    const x = 50 + 42 * Math.cos(angle);
+    const y = 50 + 42 * Math.sin(angle);
+    const isSpeaking = p.id === speakingId;
+    const ladyEligible = canPickLady && p.id !== s.you.id && !ladyHistory.includes(p.id);
+    const recruitEligible = canPickRecruit && p.id !== s.you.id;
+    const pickable = canPickTeam || ladyEligible || recruitEligible;
+    const picked = (canPickTeam && selectedTeam.has(p.id)) || (canPickLady && ladyPick === p.id) ||
+      (canPickRecruit && recruitPick === p.id);
+    const dimmed = canPickLady && !ladyEligible && p.id !== s.you.id;
+    const firstChar = [...p.name][0] || '?';
+    return '<div class="seat' + (p.id === s.you.id ? ' me' : '') + (isSpeaking ? ' speaking' : '') +
+      (voice.speaking.has(p.id) ? ' voice-speaking' : '') +
+      (pickable ? ' pickable' : '') + (picked ? ' picked' : '') + (dimmed ? ' dim' : '') +
+      '" data-seat-id="' + p.id + '" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%;"' +
+      (canPickTeam ? ' onclick="toggleTeam(\'' + p.id + '\')"' :
+        ladyEligible ? ' onclick="pickLady(\'' + p.id + '\')"' :
+        recruitEligible ? ' onclick="pickRecruit(\'' + p.id + '\')"' : '') + '>' +
+      '<div class="avatar-wrap"><div class="avatar">' + esc(firstChar) + '</div>' +
+      '<span class="online-dot' + (p.online ? ' on' : '') + '"></span></div>' +
+      '<div class="seat-name' + (p.online ? '' : ' offline-name') + '" title="' + esc(p.name) + '">' + esc(p.name) + '</div>' +
+      '<div class="seat-badges">' +
+      (p.id === s.you.id ? '<span class="badge me">我</span>' : '') +
+      (p.isHost ? '<span class="badge host">房主</span>' : '') +
+      (s.phase === 'lobby' && !p.isHost
+        ? (p.ready ? '<span class="badge ready">已准备</span>' : '<span class="badge not-ready">未准备</span>')
+        : '') +
+      (p.voice && p.voice.joined
+        ? '<span class="badge mic' + (p.voice.muted ? ' muted' : '') + '">' +
+          (p.voice.muted ? MIC_OFF_SVG + '静音' : MIC_SVG + '开麦') + '</span>'
+        : '') +
+      (p.isLeader ? '<span class="badge leader">队长</span>' : '') +
+      (team.includes(p.id) ? '<span class="badge team">任务中</span>' : '') +
+      (p.id === s.ladyHolderId ? '<span class="badge lady">湖中仙女</span>' : '') +
+      (p.defected ? '<span class="badge" style="background:rgba(176,58,58,.3);color:#f7b8b8;border:1px solid #b03a3a;">已倒戈</span>' : '') +
+      (picked ? '<span class="badge picked-badge">✓ 已选</span>' : '') +
+      (isSpeaking ? '<span class="badge speaking-badge">发言中 <span class="speak-secs">' + speakRemaining() + '</span>秒</span>' : '') +
+      '</div></div>';
+  }).join('');
+  return h + '</div>';
+}
+function speakingHtml() {
+  const s = state;
+  // 先选完队伍才开始发言：发言只在投票阶段出现（提交队伍时自动开始）
+  if (s.phase !== 'vote') return '';
+  const leader = s.players.find((p) => p.isLeader);
+  const canStart = s.you.isHost || (leader && leader.id === s.you.id);
+  if (!s.speaking) {
+    if (!canStart) return '';
+    return '<div class="card"><h2>轮流发言</h2>' +
+      '<p class="phase-sub">本轮发言已结束。可以再发起一轮：队长选方向和自己先/最后发言，每人 60 秒，投票照常进行。</p>' +
+      speakOptionsHtml() +
+      '<button class="btn" onclick="speakStart()">开始发言</button></div>';
+  }
+  const currentName = playerName(s.speaking.currentId);
+  const isCurrent = s.speaking.currentId === s.you.id;
+  const idx = s.speaking.orderIds.indexOf(s.speaking.currentId);
+  let h = '<div class="card"><h2>轮流发言 · ' + (s.speaking.direction === 'ccw' ? '逆时针' : '顺时针') + ' · 队长' + (s.speaking.leaderPosition === 'last' ? '最后发言' : '先发言') + ' · 第 ' + (idx + 1) + '/' + s.speaking.orderIds.length + ' 位</h2>' +
+    '<p class="speak-now"><b>' + esc(currentName) + '</b> 发言中，剩余 <span class="speak-secs">' +
+    speakRemaining() + '</span> 秒</p>';
+  if (isCurrent) {
+    h += '<button class="btn" onclick="speakNext()">我说完了</button>';
+  }
+  if (s.you.isHost) {
+    h += '<div class="btn-row">' +
+      '<button class="btn secondary" onclick="speakNext()">跳过</button>' +
+      '<button class="btn danger" onclick="speakEnd()">结束发言</button></div>';
+  } else if (!isCurrent) {
+    h += '<p class="hint" style="text-align:center;">轮到你时座位会发光，提前想好说什么。</p>';
+  }
+  return h + '</div>';
+}
+function questTrackerHtml() {
+  if (!state.questSizes) return '';
+  let h = '<div class="quests">';
+  for (let i = 0; i < 5; i++) {
+    const r = state.questResults[i];
+    const cls = r === true ? 'success' : r === false ? 'fail' : (i === state.questIndex && state.phase !== 'end' ? 'current' : '');
+    const mark = r === true ? '✓' : r === false ? '✗' : state.questSizes[i];
+    h += '<div class="quest ' + cls + '"><div class="dot">' + mark + '</div><div class="cap">第' + (i + 1) + '轮·' + state.questSizes[i] + '人</div></div>';
+  }
+  h += '</div>';
+  h += '<div class="rejects"><span>连续否决</span>';
+  for (let i = 0; i < 5; i++) h += '<span class="rdot' + (i < state.rejectCount ? ' on' : '') + '"></span>';
+  h += '<span>' + state.rejectCount + '/5（满 5 邪恶胜）</span>' +
+    (state.playerCount >= 7 ? '<span>· 第 4 轮需 2 张失败牌</span>' : '') + '</div>';
+  return h;
+}
+function roleCardHtml() {
+  if (!state.you.role) return '';
+  const r = ROLES[state.you.role];
+  const faction = state.you.faction;
+  let h = '<div class="card rolecard role-strip ' + faction + '">';
+  if (!roleShown) {
+    h += '<div class="role-head"><span class="hint">身份已隐藏</span>' +
+         '<button class="smallbtn" onclick="toggleRole()">查看我的身份</button></div></div>';
+    return h;
+  }
+  h += '<div class="role-head"><span class="faction-tag">' + (faction === 'good' ? '好人阵营' : '邪恶阵营') + '</span>' +
+       '<span class="rolename">' + r.name + '</span>' +
+       '<button class="smallbtn" onclick="toggleRole()">隐藏</button></div>';
+  if (state.you.defected) {
+    h += '<div class="nightinfo" style="color:#f7b8b8;font-weight:800;">你已被招募，加入坏人团队！和坏人一起商量刺杀梅林。</div>';
+  }
+  const ni = state.you.nightInfo;
+  if (ni && ni.players.length) {
+    const names = ni.players.map((p) => '<b>' + esc(p.name) + '</b>').join('、');
+    if (ni.kind === 'evil') h += '<div class="nightinfo">以下玩家是邪恶阵营：' + names + '</div>';
+    else if (ni.kind === 'merlinMorgana') h += '<div class="nightinfo">梅林和莫甘娜就在这两人之中：' + names + '</div>';
+    else if (ni.kind === 'teammates') h += '<div class="nightinfo">你的邪恶队友：' + names + '</div>';
+  } else if (state.you.role === 'oberon') {
+    h += '<div class="nightinfo">你看不到任何队友，队友也看不到你。</div>';
+  } else if (state.you.role === 'loyal' || state.you.role === 'servant') {
+    h += '<div class="nightinfo">你没有任何夜晚信息。</div>';
+  }
+  if (state.ladyHolderId === state.you.id) {
+    h += '<div class="lady-checks">你持有湖中仙女令牌，第 2、3、4 轮任务后可查验一人。</div>';
+  }
+  const checks = state.you.ladyChecks || [];
+  if (checks.length) {
+    h += '<div class="lady-checks">湖中仙女查验记录（只有你能看到）：<br>' +
+      checks.map((c) => '<b>' + esc(c.targetName) + '</b> 是' + (c.faction === 'evil' ? '坏人' : '好人')).join('<br>') +
+      '</div>';
+  }
+  return h + '</div>';
+}
+function lastVoteHtml() {
+  if (!state.lastVote) return '';
+  const yes = state.lastVote.filter((v) => v.approve).length;
+  let h = '<div class="card"><h2>上一轮投票（赞成 ' + yes + ' · 反对 ' + (state.lastVote.length - yes) + '）</h2><div class="vote-detail">';
+  h += state.lastVote.map((v) =>
+    esc(v.name) + ' <span class="' + (v.approve ? 'yes' : 'no') + '">' + (v.approve ? '赞成' : '反对') + '</span>'
+  ).join('　');
+  return h + '</div></div>';
+}
+function lastQuestHtml() {
+  if (!state.lastQuest) return '';
+  const q = state.lastQuest;
+  return '<div class="card"><h2>第 ' + (q.questIndex + 1) + ' 轮任务' + (q.success ? '成功 ✓' : '失败 ✗') + '</h2>' +
+    '<p class="phase-sub">队员：' + q.teamIds.map((id) => esc(playerName(id))).join('、') +
+    '<br>失败牌：' + q.failCount + ' 张</p></div>';
+}
+
+function phasePanelHtml() {
+  const s = state;
+  const leader = s.players.find((p) => p.isLeader);
+  if (s.phase === 'propose') {
+    const need = s.questSizes[s.questIndex];
+    if (leader && leader.id === s.you.id) {
+      let h = '<div class="card"><p class="phase-title">你是队长，选 ' + need + ' 人做第 ' + (s.questIndex + 1) + ' 轮任务</p>' +
+        '<p class="phase-sub">点圆桌头像选人（也可以点下面的名字），已选 ' + selectedTeam.size + '/' + need + '，选好后提交，全员投票。</p><div class="chips">';
+      h += s.players.map((p) =>
+        '<div class="chip' + (selectedTeam.has(p.id) ? ' selected' : '') + '" onclick="toggleTeam(\'' + p.id + '\')">' + esc(p.name) + '</div>'
+      ).join('');
+      h += '</div>' + speakOptionsHtml() +
+        '<p class="phase-sub">提交队伍后按所选顺序轮流发言，每人 60 秒。</p>' +
+        '<button class="btn" ' + (selectedTeam.size === need ? '' : 'disabled') + ' onclick="submitTeam()">提交队伍</button></div>';
+      return h;
+    }
+    return '<div class="card"><p class="phase-title">等待队长组队</p><p class="phase-sub">队长是 <b>' +
+      esc(leader ? leader.name : '?') + '</b>，本轮任务需要 ' + need + ' 人。队长选完队伍提交后，按队长选的顺序轮流发言。</p></div>';
+  }
+  if (s.phase === 'vote') {
+    const teamNames = (s.proposedTeam || []).map((id) => esc(playerName(id))).join('、');
+    let h = '<div class="card"><p class="phase-title">投票：同意这支队伍出发吗？</p>' +
+      '<p class="phase-sub">队长 ' + esc(leader ? leader.name : '?') + ' 提议的队伍：<b>' + teamNames + '</b><br>' +
+      '赞成过半才出发，平票算否决。已投票 ' + s.vote.votedCount + '/' + s.vote.total + '，投完公开明细。</p>';
+    if (s.vote.yourVote === null) {
+      h += '<div class="btn-row"><button class="btn good" onclick="vote(true)">赞成</button>' +
+           '<button class="btn danger" onclick="vote(false)">反对</button></div>' +
+           '<p class="hint" style="text-align:center;">点了不能改，想清楚再投。</p>';
+    } else {
+      h += '<div class="submitted">你已投：' + (s.vote.yourVote ? '赞成' : '反对') + '，等待其他人…</div>';
+    }
+    return h + '</div>';
+  }
+  if (s.phase === 'quest') {
+    const teamNames = (s.quest.teamIds || []).map((id) => esc(playerName(id))).join('、');
+    let h = '<div class="card"><p class="phase-title">任务进行中</p>' +
+      '<p class="phase-sub">队员：<b>' + teamNames + '</b>，已出牌 ' + s.quest.submittedCount + '/' + s.quest.teamSize +
+      '。只公布失败牌张数，不公布谁出的。</p>';
+    if (s.quest.youOnTeam && !s.quest.youSubmitted) {
+      h += '<div class="btn-row"><button class="btn good" onclick="playCard(true)">任务成功</button>' +
+           '<button class="btn danger" onclick="playCard(false)">任务失败</button></div>' +
+           '<p class="hint" style="text-align:center;">点了不能改。好人出失败牌会被系统按成功计算。</p>';
+    } else if (s.quest.youOnTeam) {
+      h += '<div class="submitted">你已出牌，等待其他队员…</div>';
+    } else {
+      h += '<div class="submitted" style="color:#b9b2a0;">你不在队伍里，等结果…</div>';
+    }
+    return h + '</div>';
+  }
+  if (s.phase === 'lady') {
+    if (s.ladyHolderId === s.you.id) {
+      const history = s.ladyHistory || [];
+      const eligible = s.players.filter((p) => p.id !== s.you.id && !history.includes(p.id));
+      let h = '<div class="card"><p class="phase-title">湖中仙女：查验一个人</p>' +
+        '<p class="phase-sub">点圆桌头像或下面的名字选人，查他是好人还是坏人，结果只有你能看到。' +
+        '查完令牌传给对方。不能查自己和历任持有者（灰掉的座位）。</p><div class="chips">';
+      h += eligible.map((p) =>
+        '<div class="chip' + (ladyPick === p.id ? ' selected' : '') + '" onclick="pickLady(\'' + p.id + '\')">' + esc(p.name) + '</div>'
+      ).join('');
+      h += '</div><button class="btn" ' + (ladyPick ? '' : 'disabled') + ' onclick="ladyCheck()">' +
+        (ladyPick ? '确认查验「' + esc(playerName(ladyPick)) + '」' : '先选一个人') + '</button>' +
+        '<button class="btn secondary" onclick="ladySkip()">不查验（令牌留在我手里）</button></div>';
+      return h;
+    }
+    return '<div class="card"><p class="phase-title">湖中仙女查验中</p>' +
+      '<p class="phase-sub">等待 <b>' + esc(playerName(s.ladyHolderId)) + '</b> 使用湖中仙女查验，结果只有他自己能看到。</p></div>';
+  }
+  if (s.phase === 'recruit') {
+    // 只有坏人能看到招募阶段（好人状态里伪装成刺杀阶段）
+    if (s.you.role === 'assassin') {
+      let h = '<div class="card"><p class="phase-title">刺杀前，先招募仆从</p>' +
+        '<p class="phase-sub">选一个人招募：选中仆从，他就倒戈坏人、加入刺杀讨论；选错招募失败，只有坏人知道。机会只有一次。</p><div class="chips">';
+      h += s.players.filter((p) => p.id !== s.you.id).map((p) =>
+        '<div class="chip' + (recruitPick === p.id ? ' selected' : '') + '" onclick="pickRecruit(\'' + p.id + '\')">' + esc(p.name) + '</div>'
+      ).join('');
+      h += '</div><button class="btn danger" ' + (recruitPick ? '' : 'disabled') + ' onclick="confirmRecruit()">' +
+        (recruitPick ? '确认招募「' + esc(playerName(recruitPick)) + '」' : '先选一个人') + '</button></div>';
+      return h;
+    }
+    return '<div class="card"><p class="phase-title">刺客正在招募仆从…</p>' +
+      '<p class="phase-sub">招到仆从就多一个队友一起刺梅林，招不到就靠我们自己。</p></div>';
+  }
+  if (s.phase === 'assassinate') {
+    const defectedBanner = s.servantDefected ? '<div class="banner-defected">仆从已被招募倒戈！</div>' : '';
+    if (s.you.faction === 'evil') {
+      // 坏人私密讨论：点选建议目标，队友实时可见；刺客看汇总做最终选择
+      const ei = s.you.evilInfo || {};
+      const myPick = assassinPick || ei.yourSuggestion;
+      let h = defectedBanner + '<div class="card"><p class="phase-title">' +
+        (s.you.role === 'assassin' ? '刺客，指认梅林！' : '商量刺杀谁') + '</p>';
+      if (ei.recruitOutcome === 'success') {
+        h += '<p class="phase-sub">招募成功，仆从已倒戈加入我们。</p>';
+      } else if (ei.recruitOutcome === 'failed') {
+        h += '<p class="phase-sub">招募失败，选中的不是仆从。</p>';
+      }
+      const suggestions = ei.suggestions || [];
+      h += '<div class="suggest-list">' + (suggestions.length
+        ? suggestions.map((sg) => '<b>' + esc(sg.playerName) + '</b> 建议刺杀 <b>' + esc(sg.targetName) + '</b>').join('<br>')
+        : '还没有人给出建议。') + '</div>';
+      h += '<p class="phase-sub" style="margin-top:8px;">' +
+        (s.you.role === 'assassin'
+          ? '点名字给出你的建议（队友可见），选好后确认刺杀：是梅林邪恶获胜，选错好人获胜。只有一次机会。'
+          : '点名字给出你的建议（队友可见，可改选），最后由刺客指认。') + '</p><div class="chips">';
+      h += s.players.filter((p) => p.id !== s.you.id).map((p) =>
+        '<div class="chip' + (myPick === p.id ? ' selected' : '') + '" onclick="pickAssassin(\'' + p.id + '\')">' + esc(p.name) + '</div>'
+      ).join('');
+      h += '</div>';
+      if (s.you.role === 'assassin') {
+        if (assassinSent) {
+          h += '<div class="submitted">已指认，等待结算…</div>';
+        } else {
+          h += '<button class="btn danger" ' + (myPick ? '' : 'disabled') + ' onclick="confirmAssassin()">' +
+            (myPick ? '确认刺杀「' + esc(playerName(myPick)) + '」' : '先选一个人') + '</button>';
+        }
+      } else {
+        h += '<p class="hint" style="text-align:center;">等待刺客最终指认…</p>';
+      }
+      return h + '</div>';
+    }
+    return defectedBanner + '<div class="card"><p class="phase-title">刺杀阶段，坏人商量中</p>' +
+      '<p class="phase-sub">坏人正在商量刺杀谁……梅林，祈祷他们认错人吧。</p></div>';
+  }
+  return '';
+}
+
+// 提前刺杀私密面板：只有坏人（含奥伯伦）的状态里有 earlyAssassin，好人界面无任何变化。
+// 只显示已同意人数/总人数，不显示谁投了什么，奥伯伦认不出队友。
+function earlyAssassinHtml() {
+  const s = state;
+  const ea = s.you.earlyAssassin;
+  if (!ea || (s.phase !== 'propose' && s.phase !== 'vote')) return '';
+  if (ea.active) {
+    let h = '<div class="card"><h2>提前刺杀提议（只有坏人能看到）</h2>' +
+      '<p class="phase-sub">刺客提议提前刺杀，全部坏人同意才发动。已同意 ' + ea.agreed + '/' + ea.needed + '。</p>';
+    if (ea.yourVote === null) {
+      h += '<div class="btn-row"><button class="btn danger" onclick="earlyVote(true)">同意</button>' +
+           '<button class="btn secondary" onclick="earlyVote(false)">反对</button></div>' +
+           '<p class="hint" style="text-align:center;">任何一人反对，提议作废，好人不会知道。点了不能改。</p>';
+    } else {
+      h += '<div class="submitted">你已' + (ea.yourVote ? '同意' : '反对') + '，等待队友…（已同意 ' +
+        ea.agreed + '/' + ea.needed + '）</div>';
+    }
+    return h + '</div>';
+  }
+  if (s.you.role === 'assassin') {
+    let h = '<div class="card"><h2>提前刺杀（只有坏人能看到）</h2>' +
+      '<p class="phase-sub">不等任务打完，现在就刺杀梅林：需要全部坏人同意，好人全程不知情。刺错好人直接获胜。</p>';
+    if (ea.rejectedThisQuest) {
+      h += '<button class="btn danger" disabled>发起提前刺杀</button>' +
+        '<p class="hint" style="text-align:center;">本轮任务提议已被队友否决，下一轮任务才能再发起。</p>';
+    } else if (ea.canPropose) {
+      h += '<button class="btn danger" onclick="earlyPropose()">发起提前刺杀</button>';
+    }
+    return h + '</div>';
+  }
+  return '';
+}
+
+const SETTING_DEFS = [
+  { key: 'chat', name: '局内打字', desc: '左下角文字聊天，房主游戏中也可随时开关；刺杀讨论只有坏人能打字' },
+  { key: 'lady', name: '湖中仙女', desc: '第 2、3、4 轮任务后持有者可查验一人阵营' },
+  { key: 'percivalMorgana', name: '派西维尔 + 莫甘娜', desc: '关掉后派西维尔变忠臣、莫甘娜变爪牙' },
+  { key: 'oberon', name: '奥伯伦', desc: '关掉后奥伯伦变爪牙（该人数没有奥伯伦则无影响）' },
+  { key: 'mordred', name: '莫德雷德', desc: '关掉后莫德雷德变爪牙（该人数没有莫德雷德则无影响）' },
+  { key: 'servant', name: '仆从', desc: '好人阵营，但梅林看他像坏人；刺杀前可被招募倒戈。开启时一个忠臣换成仆从' },
+];
+function settingsHtml() {
+  const s = state;
+  const settings = s.settings || {};
+  let h = '<div class="card"><h2>房间设置' + (s.you.isHost ? '（房主可改）' : '') + '</h2>';
+  h += openSeatsHtml() + roomPasswordHtml();
+  h += SETTING_DEFS.map((d) =>
+    '<div class="setting-row"><div><div class="setting-name">' + d.name + '</div>' +
+    '<div class="setting-desc">' + d.desc + '</div></div>' +
+    '<button class="switch' + (settings[d.key] ? ' on' : '') + '"' +
+    (s.you.isHost ? ' onclick="toggleSetting(\'' + d.key + '\')"' : ' disabled') +
+    ' aria-label="' + d.name + '"></button></div>'
+  ).join('');
+  const n = Math.max(5, Math.min(10, s.playerCount));
+  const roles = effectiveRoles(n, settings);
+  if (roles) {
+    h += '<p class="hint" style="margin-top:12px;">本局 ' + n + ' 人身份：' +
+      roles.map((r) => ROLES[r].short).join('、') +
+      (settings.lady ? '，带湖中仙女' : '，无湖中仙女') +
+      (settings.chat ? '，局内打字开' : '，局内打字关') +
+      '，开放 ' + (s.openSeats || 10) + ' 座，房间密码' + (s.hasPassword ? '已开启' : '未开启') + '。</p>';
+  }
+  return h + '</div>';
+}
+
+function endHtml() {
+  const s = state;
+  const goodWon = s.winner === 'good';
+  const targetName = s.assassinTargetId ? playerName(s.assassinTargetId) : '';
+  let reason = '';
+  if (s.endReason === 'quests') reason = '邪恶阵营赢满了 3 个任务。';
+  else if (s.endReason === 'rejects') reason = '组队被连续否决 5 次，邪恶阵营直接获胜。';
+  else if (s.endReason === 'assassination') reason = '刺客指认了「' + esc(targetName) + '」，正是梅林，邪恶反胜！';
+  else if (s.endReason === 'assassination-failed') reason = '刺客指认了「' + esc(targetName) + '」，不是梅林，好人获胜！';
+  else if (s.endReason === 'early-assassination') reason = '坏人提前发动刺杀，刺客指认了「' + esc(targetName) + '」，正是梅林，邪恶获胜！';
+  else if (s.endReason === 'early-assassination-failed') reason = '坏人提前发动刺杀，刺客指认了「' + esc(targetName) + '」，不是梅林，好人获胜！';
+  let h = '<div class="card"><div class="winner ' + (goodWon ? 'good' : 'evil') + '">' +
+    (goodWon ? '好人阵营获胜' : '邪恶阵营获胜') + '</div>' +
+    '<p class="end-reason">' + reason + '</p>' +
+    (s.you.isHost ? '<button class="btn" onclick="restart()">再来一局（回大厅）</button>'
+      : '<p class="hint" style="text-align:center;">等待房主重开一局…</p>') + '</div>';
+  h += '<div class="card"><h2>身份全公开</h2><table class="roles">';
+  h += s.players.map((p) =>
+    '<tr class="' + (p.faction === 'evil' ? 'evil-row' : 'good-row') + '"><td>' +
+    (ROLES[p.role] ? '<img class="end-thumb" src="roles/' + p.role + '.webp" alt="">' : '') + esc(p.name) +
+    (p.id === s.assassinTargetId ? '（被刺杀）' : '') + '</td><td style="text-align:right;">' +
+    (ROLES[p.role] ? ROLES[p.role].name : p.role) +
+    (p.role === 'servant' ? (p.defected ? '（已倒戈）' : '（未倒戈）') : '') +
+    ' · ' + (p.faction === 'evil' ? '邪恶' : '好人') + '</td></tr>'
+  ).join('');
+  h += '</table>';
+  return h + '</div>';
+}
+
+function lobbyHtml() {
+  const s = state;
+  let h = '<div class="card table-card">' + playersHtml(false);
+  h += '</div><div class="action-scroll"><div class="card">';
+  const nonHost = s.players.filter((p) => !p.isHost);
+  const readyCount = nonHost.filter((p) => p.ready).length;
+  const unready = nonHost.length - readyCount;
+  if (s.you.isHost) {
+    const label = s.playerCount < 5
+      ? '还差 ' + (5 - s.playerCount) + ' 人才能开局'
+      : unready > 0 ? '还有 ' + unready + ' 人未准备' : '开始游戏（' + s.playerCount + ' 人）';
+    h += '<button class="btn" ' + (s.canStart ? '' : 'disabled') + ' onclick="startGame()">' + label + '</button>' +
+      '<p class="hint" style="text-align:center;">已准备 ' + readyCount + '/' + nonHost.length +
+      '，全员准备后点开始，身份随机分配。设置往下划。</p>';
+  } else {
+    const me = s.players.find((p) => p.id === s.you.id);
+    const myReady = !!(me && me.ready);
+    h += '<button class="btn' + (myReady ? ' secondary' : '') + '" onclick="toggleReady()">' +
+      (myReady ? '已准备（点击取消）' : '准备') + '</button>' +
+      '<p class="hint" style="text-align:center;">已准备 ' + readyCount + '/' + nonHost.length +
+      '，全员准备后房主才能开局。</p>';
+  }
+  return h + '</div>' + settingsHtml() + '</div>';
+}
+
+function render() {
+  if (!state) return;
+  document.body.classList.add('in-room');
+  const s = state;
+  let h = '<div class="topbar"><div class="roomcode">房间号<b>' + esc(s.room) + '</b></div>' +
+    '<div><button class="smallbtn" onclick="copyCode()">复制</button> ' +
+    '<button class="smallbtn" onclick="leaveRoom()">退出</button></div></div>';
+  if (s.phase === 'lobby') {
+    h += lobbyHtml();
+  } else if (s.phase === 'end') {
+    h += '<div class="card" style="flex:none;">' + questTrackerHtml() + '</div>';
+    h += '<div class="card table-card">' + playersHtml(false) + '</div>';
+    h += '<div class="action-scroll">' + endHtml() + lastVoteHtml() + lastQuestHtml() + '</div>';
+  } else {
+    h += '<div class="card" style="flex:none;">' + questTrackerHtml() + '</div>';
+    h += roleCardHtml();
+    h += '<div class="card table-card">' + playersHtml(true) + '</div>';
+    h += '<div class="action-scroll">' + phasePanelHtml() + earlyAssassinHtml() + speakingHtml() +
+      lastQuestHtml() + lastVoteHtml() + '</div>';
+  }
+  document.getElementById('room').innerHTML = h + voiceButtonHtml();
+  updateChatUi();
+  syncSpeakCountdown();
+}
+
+// ---------- 启动：恢复上次房间 ----------
+(function init() {
+  startRoomListPolling();
+  const savedName = localStorage.getItem('avalon_name');
+  if (savedName) document.getElementById('nickname').value = savedName;
+  const savedRoom = localStorage.getItem('avalon_room');
+  const savedToken = localStorage.getItem('avalon_token');
+  if (savedRoom && savedToken) {
+    api('/api/state', { room: savedRoom, token: savedToken })
+      .then((d) => enterRoom(savedRoom, savedToken, d.state))
+      .catch(() => {
+        localStorage.removeItem('avalon_room');
+        localStorage.removeItem('avalon_token');
+      });
+  }
+})();
+</script>
+</body>
+</html>
